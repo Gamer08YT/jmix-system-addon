@@ -1,0 +1,40 @@
+package de.bytestore.system.components.system;
+
+import com.vaadin.flow.component.Composite;
+import com.vaadin.flow.component.orderedlayout.FlexComponent;
+import com.vaadin.flow.component.orderedlayout.VerticalLayout;
+import com.vaadin.flow.component.progressbar.ProgressBar;
+
+/**
+ * A component for displaying a statistics process with a progress bar.
+ *
+ * This component extends {@link Composite} with a {@link VerticalLayout} as its content,
+ * and provides a centrally aligned layout encapsulating a {@link ProgressBar}.
+ */
+public class StatisticsProcess extends Composite<VerticalLayout> {
+
+    private final ProgressBar cardProgress;
+
+    public StatisticsProcess() {
+        cardProgress = new ProgressBar();
+
+        getContent().add(cardProgress);
+    }
+
+    @Override
+    protected VerticalLayout initContent() {
+        VerticalLayout content = super.initContent();
+        content.setAlignItems(FlexComponent.Alignment.CENTER);
+
+        return content;
+    }
+
+    /**
+     * Retrieves the {@link ProgressBar} used to display the progress in the statistics process.
+     *
+     * @return the progress bar instance associated with this statistics process
+     */
+    public ProgressBar getProgressBar() {
+        return cardProgress;
+    }
+}
