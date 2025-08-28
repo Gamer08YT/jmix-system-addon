@@ -1,12 +1,13 @@
 package de.bytestore.system.components.system;
 
 import com.vaadin.flow.component.Composite;
+import com.vaadin.flow.component.HasSize;
 import com.vaadin.flow.component.icon.Icon;
+import com.vaadin.flow.component.icon.VaadinIcon;
 import com.vaadin.flow.component.orderedlayout.FlexComponent;
-import com.vaadin.flow.component.orderedlayout.HorizontalLayout;
 import com.vaadin.flow.component.orderedlayout.VerticalLayout;
 
-public class StatisticsCard extends Composite<VerticalLayout> {
+public class StatisticsCard extends Composite<VerticalLayout> implements HasSize {
     private final StatisticsCardTitle titleComponent;
     private final StatisticsProcess progressComponent;
 
@@ -29,6 +30,24 @@ public class StatisticsCard extends Composite<VerticalLayout> {
         content.setAlignItems(FlexComponent.Alignment.CENTER);
 
         return content;
+    }
+
+    /**
+     * Sets the title text of the statistics card.
+     *
+     * @param title the new title text to be displayed
+     */
+    public void setTitle(String title) {
+        titleComponent.getTitle();
+    }
+
+    /**
+     * Updates the icon displayed in the title of the statistics card.
+     *
+     * @param icon the new icon to be set for the title of the statistics card
+     */
+    public void setIcon(String icon) {
+        titleComponent.getIcon().setIcon(icon);
     }
 
     /**

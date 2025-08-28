@@ -39,4 +39,22 @@ public class StatisticsCardTitle extends Composite<HorizontalLayout> {
 
         return content;
     }
+
+    /**
+     * Retrieves the title text component of the statistics card.
+     *
+     * @return a Span component representing the title text
+     */
+    public Span getTitle() {
+        return titleText;
+    }
+
+    /**
+     * Retrieves the icon displayed in the title of the statistics card.
+     *
+     * @return the Icon instance representing the title icon
+     */
+    public Icon getIcon() {
+        return titleIcon;
+    }
 }

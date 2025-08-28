@@ -12,5 +12,10 @@ public class StatisticsCardLoader extends AbstractComponentLoader<StatisticsCard
     public void loadComponent() {
         loadDouble(element, "min", resultComponent::setMin);
         loadDouble(element, "max", resultComponent::setMax);
+
+        loadString(element, "title", resultComponent::setTitle);
+        loadString(element, "icon", resultComponent::setIcon);
+
+        componentLoader().loadSizeAttributes(resultComponent, element);
     }
 }
