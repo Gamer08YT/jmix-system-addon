@@ -37,4 +37,13 @@ public class StatisticsProcess extends Composite<VerticalLayout> {
     public ProgressBar getProgressBar() {
         return cardProgress;
     }
+
+    /**
+     * Sets the color of the progress bar displayed in the statistics process.
+     *
+     * @param hex the hexadecimal color value to apply to the progress bar
+     */
+    public void setColor(String hex) {
+        cardProgress.getStyle().set("color", hex);
+    }
 }

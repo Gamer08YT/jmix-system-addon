@@ -57,4 +57,6 @@ public class StatisticsCard extends Composite<VerticalLayout> {
     public void setMin(double min) {
         progressComponent.getProgressBar().setMin(min);
     }
+
+
 }
