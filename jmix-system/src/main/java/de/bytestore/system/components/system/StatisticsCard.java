@@ -31,7 +31,9 @@ public class StatisticsCard extends Composite<VerticalLayout> implements HasSize
     @Override
     protected VerticalLayout initContent() {
         VerticalLayout content = super.initContent();
+
         content.setAlignItems(FlexComponent.Alignment.CENTER);
+        content.setWidthFull();
 
         return content;
     }
