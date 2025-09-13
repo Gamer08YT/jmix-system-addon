@@ -12,6 +12,8 @@ dependencies {
     testImplementation 'org.springframework.boot:spring-boot-starter-web'
 
     testRuntimeOnly 'org.hsqldb:hsqldb'
+
+    implementation 'com.github.oshi:oshi-core:6.8.3'
 }
 
 configurations.implementation {
