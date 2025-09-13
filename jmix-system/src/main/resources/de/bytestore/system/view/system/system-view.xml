@@ -7,6 +7,7 @@
             <system:statisticscard id="memory" title="msg://memory" icon="vaadin:accessibility"/>
             <system:statisticscard id="disk" title="msg://disk" icon="vaadin:add-dock"/>
         </hbox>
+
     </layout>
 </view>
 

@@ -2,36 +2,24 @@ package de.bytestore.system.components.system;
 
 import com.vaadin.flow.component.Composite;
 import com.vaadin.flow.component.HasSize;
-import com.vaadin.flow.component.html.H1;
-import com.vaadin.flow.component.icon.VaadinIcon;
-import com.vaadin.flow.component.orderedlayout.FlexComponent;
-import com.vaadin.flow.component.orderedlayout.VerticalLayout;
+import com.vaadin.flow.component.dependency.CssImport;
+import com.vaadin.flow.component.details.Details;
 
-public class StatisticsCard extends Composite<VerticalLayout> implements HasSize {
-    private final StatisticsCardTitle titleComponent;
-    private final StatisticsProcess progressComponent;
+@CssImport("./src/system/jmix-system.css")
+public class StatisticsCard extends Composite<Details> implements HasSize {
+    private final StatisticsCardWrapper cardWrapper;
 
-    /**
-     * Constructs a new instance of {@code StatisticsCard}.
-     *
-     * The constructor initializes the statistics card with a default title and icon
-     * using the {@link StatisticsCardTitle} component, and a default progress bar
-     * using the {@link StatisticsProcess} component.
-     * The components are added to the card's content layout.
-     */
     public StatisticsCard() {
-        titleComponent = new StatisticsCardTitle(VaadinIcon.INFO.create(), "Unknown");
-        progressComponent = new StatisticsProcess();
+        cardWrapper = new StatisticsCardWrapper();
 
-        getContent().add(new H1("Test"), titleComponent, progressComponent);
+        getContent().add(cardWrapper);
     }
 
     @Override
-    protected VerticalLayout initContent() {
-        VerticalLayout content = super.initContent();
-        content.setAlignItems(FlexComponent.Alignment.CENTER);
+    protected Details initContent() {
+        Details content = super.initContent();
 
-        content.add(new H1("Test"));
+        content.setThemeName("filled");
 
         return content;
     }
@@ -42,7 +30,7 @@ public class StatisticsCard extends Composite<VerticalLayout> implements HasSize
      * @param title the new title text to be displayed
      */
     public void setTitle(String title) {
-        titleComponent.getTitle();
+        cardWrapper.setTitle(title);
     }
 
     /**
@@ -51,7 +39,7 @@ public class StatisticsCard extends Composite<VerticalLayout> implements HasSize
      * @param icon the new icon to be set for the title of the statistics card
      */
     public void setIcon(String icon) {
-        titleComponent.getIcon().setIcon(icon);
+        cardWrapper.setIcon(icon);
     }
 
     /**
@@ -60,7 +48,7 @@ public class StatisticsCard extends Composite<VerticalLayout> implements HasSize
      * @param progress the progress value to be displayed, as a double between 0.0 and 1.0
      */
     public void setProgress(double progress) {
-        progressComponent.getProgressBar().setValue(progress);
+        cardWrapper.setProgress(progress);
     }
 
     /**
@@ -69,7 +57,7 @@ public class StatisticsCard extends Composite<VerticalLayout> implements HasSize
      * @param max the maximum value to be set for the progress bar
      */
     public void setMax(double max) {
-        progressComponent.getProgressBar().setMax(max);
+        cardWrapper.setMax(max);
     }
 
     /**
@@ -78,8 +66,7 @@ public class StatisticsCard extends Composite<VerticalLayout> implements HasSize
      * @param min the minimum value to be set for the progress bar
      */
     public void setMin(double min) {
-        progressComponent.getProgressBar().setMin(min);
+        cardWrapper.setMin(min);
     }
-
 
 }
