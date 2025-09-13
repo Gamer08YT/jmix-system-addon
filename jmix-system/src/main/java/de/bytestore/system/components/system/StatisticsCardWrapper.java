@@ -33,23 +33,6 @@ public class StatisticsCardWrapper extends Composite<VerticalLayout> implements 
         return content;
     }
 
-    /**
-     * Sets the title text of the statistics card.
-     *
-     * @param title the new title text to be displayed
-     */
-    public void setTitle(String title) {
-        titleComponent.getTitle();
-    }
-
-    /**
-     * Updates the icon displayed in the title of the statistics card.
-     *
-     * @param icon the new icon to be set for the title of the statistics card
-     */
-    public void setIcon(String icon) {
-        titleComponent.getIcon().setIcon(icon);
-    }
 
     /**
      * Sets the progress value of the progress bar component.
