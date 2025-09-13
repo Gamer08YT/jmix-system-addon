@@ -3,7 +3,7 @@
       title="msg://systemView.title">
     <layout>
         <hbox id="performanceBox">
-            <system:statisticscard id="cpu" title="msg://cpu" image="/src/system/icons/processor.svg"/>
+            <system:statisticscard id="cpu" title="msg://cpu" image="icons/processor.svg"/>
             <system:statisticscard id="memory" title="msg://memory" icon="vaadin:accessibility"/>
             <system:statisticscard id="disk" title="msg://disk" icon="vaadin:add-dock"/>
         </hbox>

@@ -1,0 +1,4 @@
+.statistics-card-icon-container > vaadin-icon, .statistics-icon-container > img {
+    height: 1.25rem;
+    width: auto;
+}

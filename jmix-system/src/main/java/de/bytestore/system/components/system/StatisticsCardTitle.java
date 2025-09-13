@@ -102,7 +102,11 @@ public class StatisticsCardTitle extends Composite<HorizontalLayout> {
     @Override
     protected HorizontalLayout initContent() {
         HorizontalLayout content = super.initContent();
+
+        iconWrapper.setClassName("statistics-icon-container");
+
         content.setAlignItems(FlexComponent.Alignment.CENTER);
+        content.addClassName("statistics-card-title");
 
         return content;
     }
