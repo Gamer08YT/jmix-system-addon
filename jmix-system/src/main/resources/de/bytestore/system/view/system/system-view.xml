@@ -3,9 +3,9 @@
       title="msg://systemView.title">
     <layout>
         <hbox id="performanceBox">
-            <system:statisticscard id="cpu" title="msg://cpu"/>
-            <system:statisticscard id="memory" title="msg://memory"/>
-            <system:statisticscard id="disk" title="msg://disk"/>
+            <system:statisticscard id="cpu" title="msg://cpu" icon="vaadin:info-circle-o"/>
+            <system:statisticscard id="memory" title="msg://memory" icon="vaadin:accessibility"/>
+            <system:statisticscard id="disk" title="msg://disk" icon="vaadin:add-dock"/>
         </hbox>
     </layout>
 </view>

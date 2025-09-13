@@ -10,8 +10,8 @@ public class StatisticsCardLoader extends AbstractComponentLoader<StatisticsCard
 
     @Override
     public void loadComponent() {
-        loadDouble(element, "min", resultComponent::setMin);
-        loadDouble(element, "max", resultComponent::setMax);
+        loadDouble(element, "minValue", resultComponent::setMin);
+        loadDouble(element, "maxValue", resultComponent::setMax);
 
         loadString(element, "title", resultComponent::setTitle);
         loadString(element, "icon", resultComponent::setIcon);
