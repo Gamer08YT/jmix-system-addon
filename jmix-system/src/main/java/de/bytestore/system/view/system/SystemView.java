@@ -71,13 +71,13 @@ public class SystemView extends StandardView {
 
                 // Fetch Memory.
                 double memPct = systemStatsService.getMemoryUsagePercent();
-                double memTotal = systemStatsService.getMaxMemory();
-                double memUsed = systemStatsService.getMemoryUsage();
+                long memTotal = systemStatsService.getMaxMemory();
+                long memUsed = systemStatsService.getMemoryUsage();
 
                 // Fetch Disk.
                 double diskPct = systemStatsService.getDiskUsagePercent();
-                double diskTotal = systemStatsService.getDiskMax();
-                double diskUsed = systemStatsService.getDiskUsage();
+                long diskTotal = systemStatsService.getDiskMax();
+                long diskUsed = systemStatsService.getDiskUsage();
 
                 // Update UI within the UI lock
                 ui.access(() -> {
@@ -85,7 +85,10 @@ public class SystemView extends StandardView {
                     cpu.setProgressTooltip(FormatUtil.formatHertz(cpuFreq));
 
                     memory.setProgress(memPct / 100d);
+                    memory.setProgressTooltip(FormatUtil.formatBytes(memUsed) + " / " + FormatUtil.formatBytes(memTotal));
+
                     disk.setProgress(diskPct / 100d);
+                    disk.setProgressTooltip(FormatUtil.formatBytes(diskUsed) + " / " FormatUtil.formatBytes(diskTotal));
                 });
             } catch (Exception ex) {
                 // Optional: add logging

@@ -98,7 +98,7 @@ public class SystemStatsService {
      *
      * @return the total maximum disk space in bytes as a double
      */
-    public double getDiskMax() {
+    public long getDiskMax() {
         FileSystem fileSystem = systemInfo.getOperatingSystem().getFileSystem();
 
         long totalSpaceAll = 0;
@@ -120,7 +120,7 @@ public class SystemStatsService {
      *
      * @return the total used disk space in bytes as a double
      */
-    public double getDiskUsage() {
+    public long getDiskUsage() {
         FileSystem fileSystem = systemInfo.getOperatingSystem().getFileSystem();
 
         long totalSpaceAll = 0;
@@ -157,7 +157,7 @@ public class SystemStatsService {
      *
      * @return the total physical memory in bytes as a double
      */
-    public double getMaxMemory() {
+    public long getMaxMemory() {
         return systemInfo.getHardware().getMemory().getTotal();
     }
 
@@ -168,7 +168,7 @@ public class SystemStatsService {
      *
      * @return the memory usage in bytes as a double
      */
-    public double getMemoryUsage() {
+    public long getMemoryUsage() {
         return getMaxMemory() - systemInfo.getHardware().getMemory().getAvailable();
     }
 
