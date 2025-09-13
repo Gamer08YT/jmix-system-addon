@@ -2,8 +2,8 @@
 <view xmlns="http://jmix.io/schema/flowui/view" xmlns:system="http://byte-store.de/schema/system-components"
       title="msg://systemView.title">
     <layout>
-        <details id="performanceDetails" opened="true" themeNames="filled" summaryText="msg://utilization">
-            <hbox id="performanceBox">
+        <details id="performanceDetails" opened="true" width="100%" themeNames="filled" summaryText="msg://utilization">
+            <hbox id="performanceBox" width="100%">
                 <system:statisticscard id="cpu" title="msg://cpu" image="icons/processor.svg"/>
                 <system:statisticscard id="memory" title="msg://memory" image="icons/memory.svg"/>
                 <system:statisticscard id="disk" title="msg://disk" image="icons/hdd.svg"/>

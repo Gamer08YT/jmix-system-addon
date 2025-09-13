@@ -7,6 +7,19 @@ import com.vaadin.flow.component.icon.VaadinIcon;
 import com.vaadin.flow.component.orderedlayout.FlexComponent;
 import com.vaadin.flow.component.orderedlayout.VerticalLayout;
 
+/**
+ * The {@code StatisticsCard} class represents a UI component for displaying a statistic encapsulated
+ * with a title, an icon or image, and a progress bar.
+ *
+ * This component extends {@link Composite} using a {@link VerticalLayout} as its underlying layout.
+ * It implements {@link HasSize}, allowing it to manage its size properties.
+ * The structure of this component includes:
+ * - A title section, represented by {@link StatisticsCardTitle}, which contains an icon or image and a title text.
+ * - A progress section, represented by {@link StatisticsProcess}, which includes a progress bar.
+ *
+ * The {@code StatisticsCard} class provides methods for updating the title text, icon, image, progress value,
+ * and other progress bar attributes dynamically.
+ */
 @CssImport("./src/system/jmix-system.css")
 public class StatisticsCard extends Composite<VerticalLayout> implements HasSize {
     private final StatisticsCardTitle titleComponent;
@@ -28,6 +41,13 @@ public class StatisticsCard extends Composite<VerticalLayout> implements HasSize
         getContent().add(titleComponent, progressComponent);
     }
 
+    /**
+     * Initializes and configures the content layout for the component.
+     *
+     * The layout's items are centered, and its width is set to full.
+     *
+     * @return a VerticalLayout instance configured with alignment set to center and width set to full
+     */
     @Override
     protected VerticalLayout initContent() {
         VerticalLayout content = super.initContent();

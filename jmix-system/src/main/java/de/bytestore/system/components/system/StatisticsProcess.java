@@ -21,6 +21,13 @@ public class StatisticsProcess extends Composite<VerticalLayout> {
         getContent().add(cardProgress);
     }
 
+    /**
+     * Initializes and configures the content layout for the component.
+     *
+     * The content layout's items are aligned to the center.
+     *
+     * @return a VerticalLayout instance configured with centered alignment
+     */
     @Override
     protected VerticalLayout initContent() {
         VerticalLayout content = super.initContent();

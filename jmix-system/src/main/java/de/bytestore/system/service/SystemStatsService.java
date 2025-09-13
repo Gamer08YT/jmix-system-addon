@@ -8,6 +8,13 @@ import oshi.hardware.GlobalMemory;
 import oshi.software.os.FileSystem;
 import oshi.software.os.OSFileStore;
 
+/**
+ * The {@code SystemStatsService} class provides methods to fetch system-level
+ * statistics such as memory usage, CPU usage, and disk usage.
+ * It relies on the OSHI library to retrieve hardware and operating system information.
+ *
+ * This class is registered as both a Spring {@link Component} and {@link Service}.
+ */
 @Component
 @Service
 public class SystemStatsService {
