@@ -26,7 +26,7 @@ public class SystemStatsService {
      *
      * @return the memory usage percentage, calculated as (used memory / total memory) * 100
      */
-    public double getMemoryUsage() {
+    public double getMemoryUsagePercent() {
         GlobalMemory memory = systemInfo.getHardware().getMemory();
 
         long totalMemory = memory.getTotal();
@@ -44,7 +44,7 @@ public class SystemStatsService {
      *
      * @return the CPU usage percentage, calculated as a value between 0 and 100
      */
-    public double getCPUUsage() {
+    public double getCPUUsagePercent() {
         CentralProcessor processor = systemInfo.getHardware().getProcessor();
 
         long[] prevTicks = processor.getSystemCpuLoadTicks();
@@ -68,7 +68,7 @@ public class SystemStatsService {
      *
      * @return the disk usage percentage, calculated as (used space / total space) * 100
      */
-    public double getDiskUsage() {
+    public double getDiskUsagePercent() {
         FileSystem fileSystem = systemInfo.getOperatingSystem().getFileSystem();
 
         long totalSpaceAll = 0;
@@ -90,6 +90,86 @@ public class SystemStatsService {
                 : 0;
 
         return totalDiskUsagePercent;
+    }
+
+    /**
+     * Calculates the total maximum disk space across all valid file stores in the system.
+     * The calculation sums up the total space of each file store that has a positive total space.
+     *
+     * @return the total maximum disk space in bytes as a double
+     */
+    public double getDiskMax() {
+        FileSystem fileSystem = systemInfo.getOperatingSystem().getFileSystem();
+
+        long totalSpaceAll = 0;
+
+        for (OSFileStore fs : fileSystem.getFileStores()) {
+            long total = fs.getTotalSpace();
+
+            if (total > 0) {
+                totalSpaceAll += total;
+            }
+        }
+
+        return totalSpaceAll;
+    }
+
+    /**
+     * Calculates the total used disk space across all valid file stores in the system.
+     * The calculation is based on the total space and the usable space of each file store.
+     *
+     * @return the total used disk space in bytes as a double
+     */
+    public double getDiskUsage() {
+        FileSystem fileSystem = systemInfo.getOperatingSystem().getFileSystem();
+
+        long totalSpaceAll = 0;
+        long usedSpaceAll = 0;
+
+        for (OSFileStore fs : fileSystem.getFileStores()) {
+            long total = fs.getTotalSpace();
+            long usable = fs.getUsableSpace();
+            long used = total - usable;
+
+            if (total > 0) {
+                totalSpaceAll += total;
+                usedSpaceAll += used;
+            }
+        }
+
+        return usedSpaceAll;
+    }
+
+    /**
+     * Retrieves the maximum CPU frequency of the system processor.
+     * The frequency is returned in hertz, representing the highest clock rate
+     * the processor is capable of running at.
+     *
+     * @return the maximum CPU frequency in hertz as a double
+     */
+    public long getCPUFrequency() {
+        return systemInfo.getHardware().getProcessor().getMaxFreq();
+    }
+
+    /**
+     * Retrieves the maximum total memory capacity of the system.
+     * The method fetches the total physical memory available in the system.
+     *
+     * @return the total physical memory in bytes as a double
+     */
+    public double getMaxMemory() {
+        return systemInfo.getHardware().getMemory().getTotal();
+    }
+
+    /**
+     * Retrieves the current memory usage in bytes.
+     * The memory usage is calculated as the difference between the total memory
+     * capacity of the system and the available memory.
+     *
+     * @return the memory usage in bytes as a double
+     */
+    public double getMemoryUsage() {
+        return getMaxMemory() - systemInfo.getHardware().getMemory().getAvailable();
     }
 
 }

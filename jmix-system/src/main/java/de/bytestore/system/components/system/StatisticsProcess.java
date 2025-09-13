@@ -1,9 +1,11 @@
 package de.bytestore.system.components.system;
 
+import com.vaadin.flow.component.Component;
 import com.vaadin.flow.component.Composite;
 import com.vaadin.flow.component.orderedlayout.FlexComponent;
 import com.vaadin.flow.component.orderedlayout.VerticalLayout;
 import com.vaadin.flow.component.progressbar.ProgressBar;
+import com.vaadin.flow.component.shared.Tooltip;
 
 /**
  * A component for displaying a statistics process with a progress bar.
@@ -52,5 +54,14 @@ public class StatisticsProcess extends Composite<VerticalLayout> {
      */
     public void setColor(String hex) {
         cardProgress.getStyle().set("color", hex);
+    }
+
+    /**
+     * Sets the tooltip text for the progress bar in the statistics process.
+     *
+     * @param text the text to be displayed as a tooltip for the progress bar
+     */
+    public void setTooltip(String text) {
+        Tooltip.forComponent(cardProgress).setText(text);
     }
 }

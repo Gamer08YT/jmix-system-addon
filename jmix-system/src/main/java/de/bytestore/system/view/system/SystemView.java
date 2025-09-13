@@ -8,6 +8,7 @@ import de.bytestore.system.components.system.StatisticsCard;
 import de.bytestore.system.service.SystemStatsService;
 import io.jmix.flowui.view.*;
 import org.springframework.beans.factory.annotation.Autowired;
+import oshi.util.FormatUtil;
 
 import java.util.concurrent.Executors;
 import java.util.concurrent.ScheduledExecutorService;
@@ -64,13 +65,25 @@ public class SystemView extends StandardView {
             }
             try {
                 // Assume values are percent in range 0..100
-                double cpuPct = systemStatsService.getCPUUsage();
-                double memPct = systemStatsService.getMemoryUsage();
-                double diskPct = systemStatsService.getDiskUsage();
+                // Fetch CPU.
+                double cpuPct = systemStatsService.getCPUUsagePercent();
+                long cpuFreq = systemStatsService.getCPUFrequency();
+
+                // Fetch Memory.
+                double memPct = systemStatsService.getMemoryUsagePercent();
+                double memTotal = systemStatsService.getMaxMemory();
+                double memUsed = systemStatsService.getMemoryUsage();
+
+                // Fetch Disk.
+                double diskPct = systemStatsService.getDiskUsagePercent();
+                double diskTotal = systemStatsService.getDiskMax();
+                double diskUsed = systemStatsService.getDiskUsage();
 
                 // Update UI within the UI lock
                 ui.access(() -> {
                     cpu.setProgress(cpuPct / 100d);
+                    cpu.setProgressTooltip(FormatUtil.formatHertz(cpuFreq));
+
                     memory.setProgress(memPct / 100d);
                     disk.setProgress(diskPct / 100d);
                 });

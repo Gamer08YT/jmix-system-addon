@@ -1,5 +1,6 @@
 package de.bytestore.system.components.system;
 
+import com.vaadin.flow.component.Component;
 import com.vaadin.flow.component.Composite;
 import com.vaadin.flow.component.HasSize;
 import com.vaadin.flow.component.dependency.CssImport;
@@ -112,5 +113,13 @@ public class StatisticsCard extends Composite<VerticalLayout> implements HasSize
         progressComponent.getProgressBar().setMin(min);
     }
 
+    /**
+     * Sets the tooltip text for the progress bar of the statistics card.
+     *
+     * @param text the text to be displayed as a tooltip for the progress bar
+     */
+    public void setProgressTooltip(String text) {
+        progressComponent.setTooltip(text);
+    }
 
 }
