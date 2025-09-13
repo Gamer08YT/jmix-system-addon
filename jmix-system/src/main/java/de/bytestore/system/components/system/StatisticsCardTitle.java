@@ -1,18 +1,27 @@
 package de.bytestore.system.components.system;
 
+import com.vaadin.flow.component.Component;
 import com.vaadin.flow.component.Composite;
+import com.vaadin.flow.component.html.Image;
 import com.vaadin.flow.component.html.Span;
 import com.vaadin.flow.component.icon.Icon;
+import com.vaadin.flow.component.icon.VaadinIcon;
 import com.vaadin.flow.component.orderedlayout.FlexComponent;
 import com.vaadin.flow.component.orderedlayout.HorizontalLayout;
 
 /**
- * A component that represents the title of a statistics card.
- * This component consists of an icon and a title text displayed in a horizontal layout.
+ * A component that represents a title for a statistics card, incorporating a text label and
+ * either an icon or an image. The component organizes its content in a horizontal layout.
+ *
+ * This class provides constructors for initializing the title with either an icon or an image,
+ * as well as methods to update the title text, the icon, or the image dynamically. The layout
+ * is designed to align its contents centrally.
  */
 public class StatisticsCardTitle extends Composite<HorizontalLayout> {
     private final Span titleText;
-    private final Icon titleIcon;
+    private final HorizontalLayout iconWrapper;
+    private Icon titleIcon = null;
+    private Image titleImage = null;
 
     /**
      * Constructs a StatisticsCardTitle component that displays an icon and a title within a horizontal layout.
@@ -23,8 +32,66 @@ public class StatisticsCardTitle extends Composite<HorizontalLayout> {
     public StatisticsCardTitle(Icon icon, String title) {
         titleIcon = icon;
         titleText = new Span(title);
+        iconWrapper = new HorizontalLayout(titleIcon);
 
-        getContent().add(titleIcon, titleText);
+        getContent().add(iconWrapper, titleText);
+    }
+
+    /**
+     * Constructs a StatisticsCardTitle component that displays an image and a title within a horizontal layout.
+     *
+     * @param icon  the image to be displayed in the title of the statistics card
+     * @param title the text to be displayed as the title of the statistics card
+     */
+    public StatisticsCardTitle(Image icon, String title) {
+        titleImage = icon;
+        titleText = new Span(title);
+        iconWrapper = new HorizontalLayout(titleImage);
+
+        getContent().add(iconWrapper, titleText);
+    }
+
+    /**
+     * Sets the icon source for the title icon component of the statistics card.
+     *
+     * @param iconSrc the source URL or path to the icon to be displayed
+     */
+    public void setIcon(String iconSrc) {
+        titleIcon.setIcon(iconSrc);
+
+        clearWrapperAndSet(titleIcon);
+    }
+
+    /**
+     * Updates the icon displayed in the title component of the statistics card.
+     *
+     * @param icon the VaadinIcon to be set as the title icon
+     */
+    public void setIcon(VaadinIcon icon) {
+        titleIcon.setIcon(icon);
+
+        clearWrapperAndSet(titleIcon);
+    }
+
+    /**
+     * Clears the current content of the icon wrapper and sets a new component to it.
+     *
+     * @param titleIcon the component to be added to the icon wrapper
+     */
+    private void clearWrapperAndSet(Component titleIcon) {
+        iconWrapper.removeAll();
+        iconWrapper.add(titleIcon);
+    }
+
+    /**
+     * Sets the source URL or path for the title image of the statistics card.
+     *
+     * @param imageSrc the source URL or path to the image to be displayed
+     */
+    public void setImage(String imageSrc) {
+        titleImage.setSrc(imageSrc);
+
+        clearWrapperAndSet(titleImage);
     }
 
     /**
@@ -56,5 +123,14 @@ public class StatisticsCardTitle extends Composite<HorizontalLayout> {
      */
     public Icon getIcon() {
         return titleIcon;
+    }
+
+    /**
+     * Retrieves the image displayed in the title of the statistics card.
+     *
+     * @return the Image instance representing the title image, or null if no image is set
+     */
+    public Image getImage() {
+        return titleImage;
     }
 }

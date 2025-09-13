@@ -3,39 +3,35 @@ package de.bytestore.system.components.system;
 import com.vaadin.flow.component.Composite;
 import com.vaadin.flow.component.HasSize;
 import com.vaadin.flow.component.dependency.CssImport;
-import com.vaadin.flow.component.details.Details;
-import com.vaadin.flow.component.html.Span;
-import com.vaadin.flow.component.icon.Icon;
-import com.vaadin.flow.component.orderedlayout.HorizontalLayout;
+import com.vaadin.flow.component.icon.VaadinIcon;
+import com.vaadin.flow.component.orderedlayout.FlexComponent;
+import com.vaadin.flow.component.orderedlayout.VerticalLayout;
 
 @CssImport("./src/system/jmix-system.css")
-public class StatisticsCard extends Composite<Details> implements HasSize {
-    private final StatisticsCardWrapper cardWrapper;
-    private final HorizontalLayout title;
-    private final Span titleText;
-    private final Icon titleIcon;
+public class StatisticsCard extends Composite<VerticalLayout> implements HasSize {
+    private final StatisticsCardTitle titleComponent;
+    private final StatisticsProcess progressComponent;
 
+    /**
+     * Constructs a new instance of {@code StatisticsCard}.
+     *
+     * The constructor initializes the statistics card with a default title and icon
+     * using the {@link StatisticsCardTitle} component, and a default progress bar
+     * using the {@link StatisticsProcess} component.
+     * The components are added to the card's content layout.
+     */
     public StatisticsCard() {
-        cardWrapper = new StatisticsCardWrapper();
-        title = new HorizontalLayout();
+        titleComponent = new StatisticsCardTitle(VaadinIcon.INFO.create(), "Unknown");
+        progressComponent = new StatisticsProcess();
 
-        // Define Title Objects.
-        titleText = new Span("Unknown");
-        titleIcon = new Icon("vaadin", "info");
-
-        // Add Icon and Text to Title Wrapper.
-        title.add(titleIcon, titleText);
-
-
-        getContent().add(cardWrapper);
+        getContent().addClassName("statistics-card");
+        getContent().add(titleComponent, progressComponent);
     }
 
     @Override
-    protected Details initContent() {
-        Details content = super.initContent();
-
-        content.setThemeName("filled");
-        content.setSummary(title);
+    protected VerticalLayout initContent() {
+        VerticalLayout content = super.initContent();
+        content.setAlignItems(FlexComponent.Alignment.CENTER);
 
         return content;
     }
@@ -46,7 +42,7 @@ public class StatisticsCard extends Composite<Details> implements HasSize {
      * @param title the new title text to be displayed
      */
     public void setTitle(String title) {
-        titleText.setText(title);
+        titleComponent.getTitle().setText(title);
     }
 
     /**
@@ -55,7 +51,16 @@ public class StatisticsCard extends Composite<Details> implements HasSize {
      * @param icon the new icon to be set for the title of the statistics card
      */
     public void setIcon(String icon) {
-        titleIcon.setIcon(icon);
+        titleComponent.getIcon().setIcon(icon);
+    }
+
+    /**
+     * Updates the source URL or path of the image displayed in the title of the statistics card.
+     *
+     * @param imageSrc the URL or path to the image to be displayed in the title
+     */
+    public void setImage(String imageSrc) {
+        titleComponent.setImage(imageSrc);
     }
 
     /**
@@ -64,7 +69,7 @@ public class StatisticsCard extends Composite<Details> implements HasSize {
      * @param progress the progress value to be displayed, as a double between 0.0 and 1.0
      */
     public void setProgress(double progress) {
-        cardWrapper.setProgress(progress);
+        progressComponent.getProgressBar().setValue(progress);
     }
 
     /**
@@ -73,7 +78,7 @@ public class StatisticsCard extends Composite<Details> implements HasSize {
      * @param max the maximum value to be set for the progress bar
      */
     public void setMax(double max) {
-        cardWrapper.setMax(max);
+        progressComponent.getProgressBar().setMax(max);
     }
 
     /**
@@ -82,7 +87,8 @@ public class StatisticsCard extends Composite<Details> implements HasSize {
      * @param min the minimum value to be set for the progress bar
      */
     public void setMin(double min) {
-        cardWrapper.setMin(min);
+        progressComponent.getProgressBar().setMin(min);
     }
+
 
 }
