@@ -1,6 +1,12 @@
 <?xml version="1.0" encoding="UTF-8" standalone="no"?>
-<view xmlns="http://jmix.io/schema/flowui/view"
+<view xmlns="http://jmix.io/schema/flowui/view" xmlns:system="http://byte-store.de/schema/system-components"
       title="msg://systemView.title">
     <layout>
+        <hbox id="performanceBox">
+            <system:statisticscard id="cpu" title="msg://cpu"/>
+            <system:statisticscard id="memory" title="msg://memory"/>
+            <system:statisticscard id="disk" title="msg://disk"/>
+        </hbox>
     </layout>
 </view>
+

@@ -7,14 +7,14 @@ import io.jmix.flowui.kit.meta.StudioUiKit;
 
 @StudioUiKit
 public interface StudioComponents {
+    // https://docs.jmix.io/jmix/flow-ui/vc/creating-components/integrating-into-jmix-ui.html
     @StudioComponent(
             name = "Statistics Card",
-            classFqn = "de.bytestore.system.components.StatisticsCard",
+            classFqn = "de.bytestore.system.components.system.StatisticsCard",
             category = "Components",
             xmlElement = "statisticscard",
-            xmlns = "http://byte-store.de/schema/system",
+            xmlns = "http://byte-store.de/schema/system-components",
             xmlnsAlias = "system",
-
             properties = {
                     /* Common attributes */
                     @StudioProperty(xmlAttribute = "id", type = StudioPropertyType.COMPONENT_ID),
@@ -26,8 +26,6 @@ public interface StudioComponents {
                     @StudioProperty(xmlAttribute = "colspan", type = StudioPropertyType.INTEGER),
                     @StudioProperty(xmlAttribute = "visible", type = StudioPropertyType.BOOLEAN,
                             defaultValue = "true"),
-
-
                     /* Size attributes */
                     @StudioProperty(xmlAttribute = "height", type = StudioPropertyType.SIZE),
                     @StudioProperty(xmlAttribute = "width", type = StudioPropertyType.SIZE),
@@ -35,12 +33,12 @@ public interface StudioComponents {
                     @StudioProperty(xmlAttribute = "maxWidth", type = StudioPropertyType.SIZE),
                     @StudioProperty(xmlAttribute = "minHeight", type = StudioPropertyType.SIZE),
                     @StudioProperty(xmlAttribute = "minWidth", type = StudioPropertyType.SIZE),
-
-                    /* Slider attributes */
+                    /* Card attributes */
                     @StudioProperty(xmlAttribute = "min", type = StudioPropertyType.DOUBLE,
                             defaultValue = "0"),
                     @StudioProperty(xmlAttribute = "max", type = StudioPropertyType.DOUBLE,
-                            defaultValue = "100")
+                            defaultValue = "100"),
+                    @StudioProperty(xmlAttribute = "icon", type = StudioPropertyType.ICON, setParameterFqn = "com.vaadin.flow.component.icon.Icon")
             }
     )
     void statisticscard();

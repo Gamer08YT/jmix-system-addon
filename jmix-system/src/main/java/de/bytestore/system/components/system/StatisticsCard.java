@@ -2,7 +2,6 @@ package de.bytestore.system.components.system;
 
 import com.vaadin.flow.component.Composite;
 import com.vaadin.flow.component.HasSize;
-import com.vaadin.flow.component.icon.Icon;
 import com.vaadin.flow.component.icon.VaadinIcon;
 import com.vaadin.flow.component.orderedlayout.FlexComponent;
 import com.vaadin.flow.component.orderedlayout.VerticalLayout;
@@ -12,16 +11,18 @@ public class StatisticsCard extends Composite<VerticalLayout> implements HasSize
     private final StatisticsProcess progressComponent;
 
     /**
-     * Constructs a StatisticsCard component with the provided icon and title.
+     * Constructs a new instance of {@code StatisticsCard}.
      *
-     * @param icon  the icon to be displayed in the title of the statistics card
-     * @param title the text to be displayed as the title of the statistics card
+     * The constructor initializes the statistics card with a default title and icon
+     * using the {@link StatisticsCardTitle} component, and a default progress bar
+     * using the {@link StatisticsProcess} component.
+     * The components are added to the card's content layout.
      */
-    public StatisticsCard(Icon icon, String title) {
-        titleComponent = new StatisticsCardTitle(icon, title);
+    public StatisticsCard() {
+        titleComponent = new StatisticsCardTitle(VaadinIcon.INFO.create(), "Unknown");
         progressComponent = new StatisticsProcess();
 
-        getContent().add(titleComponent);
+        getContent().add(titleComponent, progressComponent);
     }
 
     @Override
