@@ -1,3 +1,9 @@
+.statistics-card {
+    background-color: var(--lumo-contrast-10pct);
+    border-radius: var(--lumo-border-radius);
+    padding: var(--lumo-space-m);
+}
+
 .statistics-card-icon-container > vaadin-icon, .statistics-icon-container > img {
     height: 1.25rem;
     width: auto;
