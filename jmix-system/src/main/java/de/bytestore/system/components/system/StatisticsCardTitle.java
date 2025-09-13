@@ -20,8 +20,8 @@ import com.vaadin.flow.component.orderedlayout.HorizontalLayout;
 public class StatisticsCardTitle extends Composite<HorizontalLayout> {
     private final Span titleText;
     private final HorizontalLayout iconWrapper;
-    private Icon titleIcon = null;
-    private Image titleImage = null;
+    private Icon titleIcon = new Icon(VaadinIcon.INFO);
+    private Image titleImage = new Image();
 
     /**
      * Constructs a StatisticsCardTitle component that displays an icon and a title within a horizontal layout.
