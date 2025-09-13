@@ -8,6 +8,8 @@ import oshi.hardware.GlobalMemory;
 import oshi.software.os.FileSystem;
 import oshi.software.os.OSFileStore;
 
+import java.util.Arrays;
+
 /**
  * The {@code SystemStatsService} class provides methods to fetch system-level
  * statistics such as memory usage, CPU usage, and disk usage.
@@ -141,14 +143,16 @@ public class SystemStatsService {
     }
 
     /**
-     * Retrieves the maximum CPU frequency of the system processor.
-     * The frequency is returned in hertz, representing the highest clock rate
-     * the processor is capable of running at.
+     * Retrieves the average CPU frequency across all cores.
+     * The method fetches the current frequencies of all CPU cores
+     * and calculates the average value.
      *
-     * @return the maximum CPU frequency in hertz as a double
+     * @return the average CPU frequency in hertz as a long
      */
     public long getCPUFrequency() {
-        return systemInfo.getHardware().getProcessor().getMaxFreq();
+        long[] freqs = systemInfo.getHardware().getProcessor().getCurrentFreq();
+
+        return Arrays.stream(freqs).max().orElse((long) 0.0);
     }
 
     /**

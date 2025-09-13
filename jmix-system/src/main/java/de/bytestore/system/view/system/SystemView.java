@@ -88,7 +88,7 @@ public class SystemView extends StandardView {
                     memory.setProgressTooltip(FormatUtil.formatBytes(memUsed) + " / " + FormatUtil.formatBytes(memTotal));
 
                     disk.setProgress(diskPct / 100d);
-                    disk.setProgressTooltip(FormatUtil.formatBytes(diskUsed) + " / " FormatUtil.formatBytes(diskTotal));
+                    disk.setProgressTooltip(FormatUtil.formatBytes(diskUsed) + " / " + FormatUtil.formatBytes(diskTotal));
                 });
             } catch (Exception ex) {
                 // Optional: add logging
