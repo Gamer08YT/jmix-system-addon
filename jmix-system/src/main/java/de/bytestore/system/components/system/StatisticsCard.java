@@ -2,6 +2,7 @@ package de.bytestore.system.components.system;
 
 import com.vaadin.flow.component.Composite;
 import com.vaadin.flow.component.HasSize;
+import com.vaadin.flow.component.html.H1;
 import com.vaadin.flow.component.icon.VaadinIcon;
 import com.vaadin.flow.component.orderedlayout.FlexComponent;
 import com.vaadin.flow.component.orderedlayout.VerticalLayout;
@@ -22,13 +23,15 @@ public class StatisticsCard extends Composite<VerticalLayout> implements HasSize
         titleComponent = new StatisticsCardTitle(VaadinIcon.INFO.create(), "Unknown");
         progressComponent = new StatisticsProcess();
 
-        getContent().add(titleComponent, progressComponent);
+        getContent().add(new H1("Test"), titleComponent, progressComponent);
     }
 
     @Override
     protected VerticalLayout initContent() {
         VerticalLayout content = super.initContent();
         content.setAlignItems(FlexComponent.Alignment.CENTER);
+
+        content.add(new H1("Test"));
 
         return content;
     }
