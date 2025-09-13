@@ -152,7 +152,7 @@ public class SystemStatsService {
     public long getCPUFrequency() {
         long[] freqs = systemInfo.getHardware().getProcessor().getCurrentFreq();
 
-        return Arrays.stream(freqs).max().orElse((long) 0.0);
+        return (long) Arrays.stream(freqs).average().orElse(0.0);
     }
 
     /**
