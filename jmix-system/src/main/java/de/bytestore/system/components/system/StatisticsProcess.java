@@ -64,4 +64,34 @@ public class StatisticsProcess extends Composite<VerticalLayout> {
     public void setTooltip(String text) {
         Tooltip.forComponent(cardProgress).setText(text);
     }
+
+    /**
+     * Sets the progress value for the progress bar and adjusts the color theme based on the value.
+     *
+     * If the progress value is less than 0.8, the progress bar's theme is set to "success".
+     * Otherwise, the theme is set to "error".
+     *
+     * @param progress the progress value to set, must be a double between 0.0 and 1.0
+     */
+    public void setProgressColored(double progress) {
+        cardProgress.setValue(progress);
+
+        if (progress < 0.8) {
+            cardProgress.setThemeName("success");
+        } else {
+            cardProgress.setThemeName("error");
+        }
+    }
+
+    /**
+     * Sets the indeterminate state of the progress bar.
+     *
+     * When the progress bar is set to an indeterminate state, it does not display a specific progress value
+     * but instead shows a continuous animation, indicating ongoing activity without a defined completion percentage.
+     *
+     * @param indeterminate whether the progress bar should be set to an indeterminate state (true) or not (false)
+     */
+    public void setIndeterminate(boolean indeterminate) {
+        cardProgress.setIndeterminate(indeterminate);
+    }
 }

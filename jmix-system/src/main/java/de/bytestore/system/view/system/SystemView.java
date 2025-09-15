@@ -36,6 +36,40 @@ public class SystemView extends StandardView {
     private transient ScheduledFuture<?> updaterTask;
 
     /**
+     * Represents the state of whether all progress indicators (CPU, memory, and disk components)
+     * are in an indeterminate state.
+     *
+     * This flag is primarily used to control the visual representation of progress indicators
+     * in the user interface, indicating an ongoing process without displaying specific progress values.
+     * A value of {@code true} indicates that all progress indicators are set to an indeterminate state,
+     * while {@code false} means the indeterminate state is disabled.
+     *
+     * This variable is defaulted to {@code true} to reflect an indeterminate state initially.
+     */
+    private boolean indeterminateAll = true;
+
+    @Subscribe
+    public void onBeforeShow(final BeforeShowEvent event) {
+        setIndeterminateAll(true);
+    }
+
+    /**
+     * Sets the indeterminate state for the progress indicators of CPU, memory, and disk components.
+     *
+     * This method updates the visual state of progress indicators to reflect an ongoing process
+     * without providing specific progress values.
+     *
+     * @param state true to set all progress indicators to an indeterminate state; false to disable it
+     */
+    private void setIndeterminateAll(boolean state) {
+        cpu.setProgressIndeterminate(state);
+        memory.setProgressIndeterminate(state);
+        disk.setProgressIndeterminate(state);
+
+        indeterminateAll = state;
+    }
+
+    /**
      * Handles the {@link AttachEvent} triggered when the UI is attached.
      * Sets up a polling interval to keep the UI updated with system resource statistics and
      * starts a background task to update CPU, memory, and disk usage in regular intervals.
@@ -81,18 +115,22 @@ public class SystemView extends StandardView {
 
                 // Update UI within the UI lock
                 ui.access(() -> {
-                    cpu.setProgress(cpuPct / 100d);
+                    if (indeterminateAll)
+                        setIndeterminateAll(false);
+
+                    cpu.setProgressColored(cpuPct / 100d);
                     cpu.setProgressTooltip(FormatUtil.formatHertz(cpuFreq));
 
-                    memory.setProgress(memPct / 100d);
+                    memory.setProgressColored(memPct / 100d);
                     memory.setProgressTooltip(FormatUtil.formatBytes(memUsed) + " / " + FormatUtil.formatBytes(memTotal));
 
-                    disk.setProgress(diskPct / 100d);
+                    disk.setProgressColored(diskPct / 100d);
                     disk.setProgressTooltip(FormatUtil.formatBytes(diskUsed) + " / " + FormatUtil.formatBytes(diskTotal));
                 });
             } catch (Exception ex) {
                 // Optional: add logging
                 // Optionally, the task could be stopped here
+                setIndeterminateAll(true);
             }
         }, 0, 2, TimeUnit.SECONDS);
     }

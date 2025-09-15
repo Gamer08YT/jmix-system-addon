@@ -1,5 +1,6 @@
 package de.bytestore.system;
 
+import io.jmix.chartsflowui.ChartsFlowuiConfiguration;
 import io.jmix.core.annotation.JmixModule;
 import io.jmix.core.impl.scanning.AnnotationScanMetadataReaderFactory;
 import io.jmix.eclipselink.EclipselinkConfiguration;
@@ -45,7 +46,7 @@ import java.util.Collections;
 @Configuration
 @ComponentScan
 @ConfigurationPropertiesScan
-@JmixModule(dependsOn = {EclipselinkConfiguration.class, FlowuiConfiguration.class})
+@JmixModule(dependsOn = {EclipselinkConfiguration.class, FlowuiConfiguration.class, ChartsFlowuiConfiguration.class})
 @PropertySource(name = "de.bytestore.system", value = "classpath:/de/bytestore/system/module.properties")
 public class SystemConfiguration {
 
