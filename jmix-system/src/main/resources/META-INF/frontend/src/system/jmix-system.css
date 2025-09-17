@@ -5,7 +5,7 @@
 
 .statistics-card {
     background-color: var(--lumo-contrast-10pct);
-    border-radius: var(--lumo-border-radius);
+    border-radius: var(--lumo-border-radius-m);
     padding: var(--lumo-space-m);
 }
 
