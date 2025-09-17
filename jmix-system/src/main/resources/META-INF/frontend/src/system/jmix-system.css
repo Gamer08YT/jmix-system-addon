@@ -1,3 +1,8 @@
+/**
+ * System View Addon by Jan Heil (www.byte-store.de).
+ * Thanks for JMIX and Vaadin for this great Framework <3
+ */
+
 .statistics-card {
     background-color: var(--lumo-contrast-10pct);
     border-radius: var(--lumo-border-radius);
