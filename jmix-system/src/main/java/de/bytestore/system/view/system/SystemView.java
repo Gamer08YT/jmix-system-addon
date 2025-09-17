@@ -4,10 +4,15 @@ import com.vaadin.flow.component.AttachEvent;
 import com.vaadin.flow.component.DetachEvent;
 import com.vaadin.flow.component.UI;
 import com.vaadin.flow.router.Route;
+import de.bytestore.system.chart.TrafficPoint;
 import de.bytestore.system.components.system.StatisticsCard;
 import de.bytestore.system.service.SystemStatsService;
 import io.jmix.chartsflowui.component.Chart;
+import io.jmix.chartsflowui.data.item.SimpleDataItem;
+import io.jmix.chartsflowui.kit.component.model.DataSet;
+import io.jmix.chartsflowui.kit.data.chart.ListChartItems;
 import io.jmix.flowui.view.*;
+import org.apache.commons.lang3.RandomUtils;
 import org.springframework.beans.factory.annotation.Autowired;
 import oshi.util.FormatUtil;
 
@@ -38,6 +43,9 @@ public class SystemView extends StandardView {
 
     private transient ScheduledExecutorService scheduler;
     private transient ScheduledFuture<?> updaterTask;
+
+    // Store Traffic Chart Items.
+    private final ListChartItems<SimpleDataItem> trafficData = new ListChartItems<>();
 
     /**
      * Represents the state of whether all progress indicators (CPU, memory, and disk components)
@@ -126,19 +134,28 @@ public class SystemView extends StandardView {
                 long diskTotal = systemStatsService.getDiskMax();
                 long diskUsed = systemStatsService.getDiskUsage();
 
+                long trafficUpload = systemStatsService.getCurrentUpload();
+                long trafficDownload = systemStatsService.getCurrentDownload();
+
                 // Update UI within the UI lock
                 ui.access(() -> {
                     if (indeterminateAll)
                         setIndeterminateAll(false);
 
+                    // Update CPU Card.
                     cpu.setProgressColored(cpuPct / 100d);
                     cpu.setProgressTooltip(FormatUtil.formatHertz(cpuFreq));
 
+                    // Update Memory Card.
                     memory.setProgressColored(memPct / 100d);
                     memory.setProgressTooltip(FormatUtil.formatBytes(memUsed) + " / " + FormatUtil.formatBytes(memTotal));
 
+                    // Update Disk Card.
                     disk.setProgressColored(diskPct / 100d);
                     disk.setProgressTooltip(FormatUtil.formatBytes(diskUsed) + " / " + FormatUtil.formatBytes(diskTotal));
+
+                    // Update Traffic Chart.
+                    addTrafficData(trafficUpload, trafficDownload);
                 });
             } catch (Exception ex) {
                 // Optional: add logging
@@ -146,6 +163,41 @@ public class SystemView extends StandardView {
                 setIndeterminateAll(true);
             }
         }, 0, 2, TimeUnit.SECONDS);
+    }
+
+    /**
+     * Adds traffic data for upload and download to the data model and updates the traffic chart.
+     *
+     * @param trafficUpload the upload traffic amount measured in bytes
+     * @param trafficDownload the download traffic amount measured in bytes
+     */
+    private void addTrafficData(long trafficUpload, long trafficDownload) {
+        SimpleDataItem itemIO = new SimpleDataItem(new TrafficPoint(System.currentTimeMillis(), RandomUtils.secure().randomInt(0, 100), RandomUtils.secure().randomInt(0, 100)));
+
+        // Add Item to List.
+        trafficData.addItem(itemIO);
+
+        // Update Chart.
+        updateTrafficChart();
+    }
+
+    /**
+     * Updates the traffic chart with the latest data.
+     *
+     * This method configures the traffic chart by setting a new data set,
+     * which uses a data provider to retrieve traffic-related statistics.
+     * The data set is categorized by "timestamp" and includes value fields
+     * for "upload" and "download" traffic data.
+     */
+    private void updateTrafficChart() {
+        trafficChart.setDataSet(
+                new DataSet().withSource(
+                        new DataSet.Source<SimpleDataItem>()
+                                .withDataProvider(trafficData)
+                                .withCategoryField("timestamp")
+                                .withValueFields("upload", "download")
+                )
+        );
     }
 
     /**
