@@ -53,6 +53,14 @@ public class SystemView extends StandardView {
     private boolean indeterminateAll = true;
 
 
+    /**
+     * Handles the {@link BeforeShowEvent} triggered before the UI view is displayed.
+     *
+     * This method sets all progress indicators (CPU, memory, and disk) to an indeterminate state,
+     * indicating ongoing processes without specific progress values.
+     *
+     * @param event the event associated with the view being shown, providing context and state information
+     */
     @Subscribe
     public void onBeforeShow(final BeforeShowEvent event) {
         setIndeterminateAll(true);
