@@ -18,53 +18,57 @@
 
         <!-- START: TRAFFIC DETAILS -->
         <details id="trafficDetails" opened="true" width="100%" themeNames="filled" summaryText="msg://traffic">
-            <!-- UPLOAD AND DOWNLOAD CHART -->
-            <charts:chart animation="true" animationEasing="cubicOut"
-                          animationDuration="800" id="trafficChart" width="100%" height="100%" minHeight="30em">
-                <charts:tooltip trigger="AXIS">
-                    <charts:axisPointer type="CROSS"/>
-                </charts:tooltip>
-                <charts:legend/>
+            <hbox id="trafficBox" width="100%">
 
-                <charts:xAxes>
-                    <charts:xAxis>
-                        <charts:axisLabel formatterFunction="function(value){
+            </hbox>
+        </details>
+        <!-- END: TRAFFIC DETAILS -->
+
+        <!-- UPLOAD AND DOWNLOAD CHART -->
+        <charts:chart animation="true" animationEasing="cubicOut"
+                      animationDuration="800" id="trafficChart" width="100%" height="100%" minHeight="15em">
+            <charts:tooltip trigger="AXIS">
+                <charts:axisPointer type="CROSS"/>
+            </charts:tooltip>
+            <charts:legend/>
+
+            <charts:xAxes>
+                <charts:xAxis>
+                    <charts:axisLabel formatterFunction="function(value){
                 var d = new Date(parseInt(value, 10));
                 var pad = n => n.toString().padStart(2,'0');
                 return d.getFullYear() + '-' + pad(d.getMonth()+1) + '-' + pad(d.getDate()) +
                        ' ' + pad(d.getHours()) + ':' + pad(d.getMinutes());
             }"/>
-                    </charts:xAxis>
-                </charts:xAxes>
-                <charts:yAxes>
-                    <charts:yAxis name="Upload" position="LEFT" alignTicks="true">
-                        <charts:axisLine show="true">
-                            <charts:lineStyle color="#5470C6"/>
-                        </charts:axisLine>
-                    </charts:yAxis>
-                    <charts:yAxis name="Download" position="RIGHT" alignTicks="true">
-                        <charts:axisLine show="true">
-                            <charts:lineStyle color="#91CC75"/>
-                        </charts:axisLine>
-                    </charts:yAxis>
-                </charts:yAxes>
+                </charts:xAxis>
+            </charts:xAxes>
+            <charts:yAxes>
+                <charts:yAxis name="Upload" position="LEFT" alignTicks="true">
+                    <charts:axisLine show="true">
+                        <charts:lineStyle color="#5470C6"/>
+                    </charts:axisLine>
+                </charts:yAxis>
+                <charts:yAxis name="Download" position="RIGHT" alignTicks="true">
+                    <charts:axisLine show="true">
+                        <charts:lineStyle color="#91CC75"/>
+                    </charts:axisLine>
+                </charts:yAxis>
+            </charts:yAxes>
 
-                <!--            <charts:dataSet>-->
-                <!--                <charts:source dataContainer="dateValueVolumeDc"-->
-                <!--                               categoryField="date" valueFields="value volume"/>-->
-                <!--            </charts:dataSet>-->
+            <!--            <charts:dataSet>-->
+            <!--                <charts:source dataContainer="dateValueVolumeDc"-->
+            <!--                               categoryField="date" valueFields="value volume"/>-->
+            <!--            </charts:dataSet>-->
 
-                <charts:series>
-                    <charts:line name="Upload" yAxisIndex="0">
-                        <charts:itemStyle color="#5470C6"/>
-                    </charts:line>
-                    <charts:line name="Download" yAxisIndex="1">
-                        <charts:itemStyle color="#91CC75"/>
-                    </charts:line>
-                </charts:series>
-            </charts:chart>
-        </details>
-        <!-- END: TRAFFIC DETAILS -->
+            <charts:series>
+                <charts:line name="Upload" yAxisIndex="0" stack="traffic">
+                    <charts:itemStyle color="#5470C6"/>
+                </charts:line>
+                <charts:line name="Download" yAxisIndex="1" stack="traffic">
+                    <charts:itemStyle color="#91CC75"/>
+                </charts:line>
+            </charts:series>
+        </charts:chart>
     </layout>
 </view>
 
