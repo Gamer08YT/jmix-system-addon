@@ -6,6 +6,7 @@ import com.vaadin.flow.component.UI;
 import com.vaadin.flow.router.Route;
 import de.bytestore.system.components.system.StatisticsCard;
 import de.bytestore.system.service.SystemStatsService;
+import io.jmix.chartsflowui.component.Chart;
 import io.jmix.flowui.view.*;
 import org.springframework.beans.factory.annotation.Autowired;
 import oshi.util.FormatUtil;
@@ -32,6 +33,9 @@ public class SystemView extends StandardView {
     @ViewComponent
     private StatisticsCard cpu;
 
+    @ViewComponent
+    private Chart trafficChart;
+
     private transient ScheduledExecutorService scheduler;
     private transient ScheduledFuture<?> updaterTask;
 
@@ -47,6 +51,7 @@ public class SystemView extends StandardView {
      * This variable is defaulted to {@code true} to reflect an indeterminate state initially.
      */
     private boolean indeterminateAll = true;
+
 
     @Subscribe
     public void onBeforeShow(final BeforeShowEvent event) {
@@ -135,6 +140,16 @@ public class SystemView extends StandardView {
         }, 0, 2, TimeUnit.SECONDS);
     }
 
+    /**
+     * Handles the {@link DetachEvent} triggered when the UI is detached.
+     *
+     * This method performs the following actions:
+     * 1. Stops any background tasks related to system resource monitoring, ensuring proper cleanup.
+     * 2. Shuts down any active schedulers used for scheduled tasks.
+     * 3. Disables polling for the UI to reduce unnecessary resource usage after detachment.
+     *
+     * @param event the event associated with detaching the UI, providing access to the associated UI
+     */
     @Subscribe
     public void onDetachEvent(final DetachEvent event) {
         // Stop background task
