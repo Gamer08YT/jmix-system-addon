@@ -11,11 +11,12 @@ import io.jmix.chartsflowui.component.Chart;
 import io.jmix.chartsflowui.data.item.SimpleDataItem;
 import io.jmix.chartsflowui.kit.component.model.DataSet;
 import io.jmix.chartsflowui.kit.data.chart.ListChartItems;
+import io.jmix.flowui.component.details.JmixDetails;
 import io.jmix.flowui.view.*;
-import org.apache.commons.lang3.RandomUtils;
 import org.springframework.beans.factory.annotation.Autowired;
 import oshi.util.FormatUtil;
 
+import java.util.Optional;
 import java.util.concurrent.Executors;
 import java.util.concurrent.ScheduledExecutorService;
 import java.util.concurrent.ScheduledFuture;
@@ -41,6 +42,9 @@ public class SystemView extends StandardView {
     @ViewComponent
     private Chart trafficChart;
 
+    @ViewComponent
+    private JmixDetails performanceDetails;
+
     private transient ScheduledExecutorService scheduler;
     private transient ScheduledFuture<?> updaterTask;
 
@@ -60,6 +64,24 @@ public class SystemView extends StandardView {
      */
     private boolean indeterminateAll = true;
 
+    // Disk Statistics
+    private long diskUsed;
+    private long diskTotal;
+    private double diskPct;
+
+    // Memory Statistics
+    private long memUsed;
+    private long memTotal;
+    private double memPct;
+
+    // CPU Statistics
+    private long cpuFreq;
+    private double cpuPct;
+
+    // Traffic Statistics
+    private long trafficDownload;
+    private long trafficUpload;
+
 
     /**
      * Handles the {@link BeforeShowEvent} triggered before the UI view is displayed.
@@ -73,6 +95,163 @@ public class SystemView extends StandardView {
     public void onBeforeShow(final BeforeShowEvent event) {
         setIndeterminateAll(true);
     }
+
+    /**
+     * Handles the {@link ReadyEvent} triggered when the system view is ready for interaction.
+     *
+     * This method retrieves the UI from the event source and updates the system resource statistics
+     * and UI components if the UI is present.
+     *
+     * @param event the event associated with the system view being ready, providing access to the source
+     */
+    @Subscribe
+    public void onReady(final ReadyEvent event) {
+        Optional<UI> ui = event.getSource().getUI();
+
+        // Update UI if UI Instance is Present.
+        ui.ifPresent(this::update);
+    }
+
+    /**
+     * Updates the system resource statistics and user interface components.
+     *
+     * This method performs the following tasks:
+     * - Retrieves the latest statistics for CPU, memory, disk, and network traffic by invoking the respective query methods.
+     * - Updates the UI components safely within the UI lock to reflect the latest resource utilization:
+     *   - Sets the progress and tooltip fields for CPU, memory, and disk usage cards.
+     *   - Adds new data points to the traffic chart for network upload and download.
+     * - If an exception occurs during the update process, the progress indicators are set to an indeterminate state.
+     *
+     * This method ensures that the UI is refreshed with up-to-date system statistics while handling exceptions gracefully.
+     */
+    private void update(UI ui) {
+        try {
+            // Query Utilization if expanded.
+            this.queryUtilization();
+
+            // Fetch Traffic (EA)
+            this.queryTraffic();
+
+            // Update UI within the UI lock
+            ui.access(() -> {
+                if (indeterminateAll)
+                    setIndeterminateAll(false);
+
+                // Update Utilization Cards if expanded.
+                this.updateUtilization();
+
+                // Update Traffic Chart.
+                this.updateTraffic();
+            });
+        } catch (Exception ex) {
+            // Optional: add logging
+            // Optionally, the task could be stopped here
+            setIndeterminateAll(true);
+        }
+    }
+
+    /**
+     * Queries and updates system resource utilization statistics.
+     *
+     * This method performs the following actions:
+     * - Checks if the performance details panel is open.
+     * - Invokes {@code queryCPU()} to fetch and update the CPU usage and frequency statistics.
+     * - Invokes {@code queryMemory()} to fetch and update memory usage statistics, including total and used memory.
+     * - Invokes {@code queryDisk()} to fetch and update disk usage statistics, including total and used disk space.
+     *
+     * This method enables efficient retrieval and processing of resource utilization data to keep the system view updated.
+     */
+    private void queryUtilization() {
+        if (performanceDetails.isOpened()) {
+            // Assume values are percent in range 0..100
+            // Fetch CPU.
+            this.queryCPU();
+
+            // Fetch Memory.
+            this.queryMemory();
+
+            // Fetch Disk.
+            this.queryDisk();
+        }
+    }
+
+    /**
+     * Updates the system resource utilization displayed in the performance details section.
+     *
+     * This method checks if the performance details panel is currently open by calling the
+     * `isOpened()` method on the `performanceDetails` object. If the panel is open, it proceeds
+     * to update the various resource utilization cards within the UI:
+     *
+     * - The CPU statistics card is updated by invoking the `updateCPU()` method.
+     * - The memory statistics card is updated by invoking the `updateMemory()` method.
+     * - The disk statistics card is updated by invoking the `updateDisk()` method.
+     *
+     * This method ensures that the performance details UI components are refreshed with
+     * the most recent resource statistics when displayed to the user.
+     */
+    private void updateUtilization() {
+        if (performanceDetails.isOpened()) {
+            // Update CPU Card.
+            this.updateCPU();
+
+            // Update Memory Card.
+            this.updateMemory();
+
+            // Update Disk Card.
+            this.updateDisk();
+        }
+    }
+
+    /**
+     * Updates the network traffic data and refreshes the traffic chart in the system view.
+     *
+     * This method retrieves the current upload and download traffic statistics stored in the
+     * {@code trafficUpload} and {@code trafficDownload} fields and invokes {@code addTrafficData}
+     * to incorporate these values into the data model. The traffic chart is then updated to reflect
+     * the latest network activity.
+     *
+     * The method ensures that the traffic-related UI components are kept up-to-date with the most
+     * recent data available, contributing to the overall accuracy of the system view.
+     */
+    private void updateTraffic() {
+        addTrafficData(trafficUpload, trafficDownload);
+    }
+
+    /**
+     * Updates the disk usage progress indicator and tooltip.
+     *
+     * This method performs the following actions:
+     * - Updates the progress value of the disk progress bar by converting the
+     *   current disk usage percentage to a decimal value and passing it to {@code setProgressColored}.
+     **/
+    private void updateDisk() {
+        disk.setProgressColored(diskPct / 100d);
+        disk.setProgressTooltip(FormatUtil.formatBytes(diskUsed) + " / " + FormatUtil.formatBytes(diskTotal));
+    }
+
+    /**
+     * Updates*/
+    private void updateMemory() {
+        memory.setProgressColored(memPct / 100d);
+        memory.setProgressTooltip(FormatUtil.formatBytes(memUsed) + " / " + FormatUtil.formatBytes(memTotal));
+    }
+
+    /**
+     * Updates the CPU progress indicator with the latest CPU usage and frequency statistics.
+     *
+     * This method performs the following actions:
+     * - Sets the progress value of the CPU progress bar to the current CPU usage percentage
+     *   converted to a decimal value.
+     * - Updates the tooltip text of the CPU progress bar with the current CPU frequency
+     *   formatted as a human-readable string.
+     *
+     * The progress indicator visually represents the CPU usage, and the tooltip provides
+     **/
+    private void updateCPU() {
+        cpu.setProgressColored(cpuPct / 100d);
+        cpu.setProgressTooltip(FormatUtil.formatHertz(cpuFreq));
+    }
+
 
     /**
      * Sets the indeterminate state for the progress indicators of CPU, memory, and disk components.
@@ -118,51 +297,77 @@ public class SystemView extends StandardView {
             if (!ui.isAttached()) {
                 return; // UI already detached; nothing to do
             }
-            try {
-                // Assume values are percent in range 0..100
-                // Fetch CPU.
-                double cpuPct = systemStatsService.getCPUUsagePercent();
-                long cpuFreq = systemStatsService.getCPUFrequency();
 
-                // Fetch Memory.
-                double memPct = systemStatsService.getMemoryUsagePercent();
-                long memTotal = systemStatsService.getMaxMemory();
-                long memUsed = systemStatsService.getMemoryUsage();
-
-                // Fetch Disk.
-                double diskPct = systemStatsService.getDiskUsagePercent();
-                long diskTotal = systemStatsService.getDiskMax();
-                long diskUsed = systemStatsService.getDiskUsage();
-
-                long trafficUpload = systemStatsService.getCurrentUpload();
-                long trafficDownload = systemStatsService.getCurrentDownload();
-
-                // Update UI within the UI lock
-                ui.access(() -> {
-                    if (indeterminateAll)
-                        setIndeterminateAll(false);
-
-                    // Update CPU Card.
-                    cpu.setProgressColored(cpuPct / 100d);
-                    cpu.setProgressTooltip(FormatUtil.formatHertz(cpuFreq));
-
-                    // Update Memory Card.
-                    memory.setProgressColored(memPct / 100d);
-                    memory.setProgressTooltip(FormatUtil.formatBytes(memUsed) + " / " + FormatUtil.formatBytes(memTotal));
-
-                    // Update Disk Card.
-                    disk.setProgressColored(diskPct / 100d);
-                    disk.setProgressTooltip(FormatUtil.formatBytes(diskUsed) + " / " + FormatUtil.formatBytes(diskTotal));
-
-                    // Update Traffic Chart.
-                    addTrafficData(trafficUpload, trafficDownload);
-                });
-            } catch (Exception ex) {
-                // Optional: add logging
-                // Optionally, the task could be stopped here
-                setIndeterminateAll(true);
-            }
+            // Update UI.
+            this.update(ui);
         }, 0, 2, TimeUnit.SECONDS);
+    }
+
+    /**
+     * Retrieves and updates the current network traffic statistics.
+     *
+     * This method utilizes the {@code systemStatsService} to fetch:
+     * - The current upload traffic rate in kilobits per second (kbit/s) using {@code getCurrentUpload()}.
+     * - The current download traffic rate in kilobits per second (kbit/s) using {@code getCurrentDownload()}.
+     *
+     * The retrieved values are stored in the {@code trafficUpload} and {@code trafficDownload} fields,
+     * which can be used by other methods or components for further processing or UI updates.
+     */
+    private void queryTraffic() {
+        trafficUpload = systemStatsService.getCurrentUpload();
+        trafficDownload = systemStatsService.getCurrentDownload();
+    }
+
+
+    /**
+     * Updates the CPU usage and frequency statistics.
+     *
+     * This method interacts with the {@code systemStatsService} to:
+     * - Retrieve the current CPU usage as a percentage through {@code getCPUUsagePercent()} and store it in the {@code cpuPct} field.
+     * - Retrieve the current average CPU frequency in hertz through {@code getCPUFrequency()} and store it in the {@code cpuFreq} field.
+     *
+     * The retrieved CPU statistics are used by other components or methods within the class
+     * to update the system's CPU-related information in the UI or for internal processing.
+     */
+    private void queryCPU() {
+        cpuPct = systemStatsService.getCPUUsagePercent();
+        cpuFreq = systemStatsService.getCPUFrequency();
+    }
+
+    /**
+     * Retrieves and updates the current memory usage statistics including the percentage of
+     * used memory, total memory, and total used memory.
+     *
+     * This method utilizes the {@code systemStatsService} to:
+     * - Fetch the percentage of used memory through {@code getMemoryUsagePercent()}.
+     * - Retrieve the total memory capacity of the system through {@code getMaxMemory()}.
+     * - Determine the current memory usage in bytes through {@code getMemoryUsage()}.
+     *
+     * The retrieved values are stored in class-level fields for memory usage percentage,
+     * total memory, and used memory to be utilized by other methods or components within the class.
+     */
+    private void queryMemory() {
+        memPct = systemStatsService.getMemoryUsagePercent();
+        memTotal = systemStatsService.getMaxMemory();
+        memUsed = systemStatsService.getMemoryUsage();
+    }
+
+    /**
+     * Retrieves and updates the current disk usage statistics including the percentage of
+     * used disk space, total disk capacity, and total used disk space.
+     *
+     * This method utilizes the {@code systemStatsService} to:
+     * - Fetch the percentage of used disk space through {@code getDiskUsagePercent()}.
+     * - Retrieve the total disk space in bytes through {@code getDiskMax()}.
+     * - Determine the total used disk space in bytes through {@code getDiskUsage()}.
+     *
+     * The retrieved values are stored in class-level fields for disk usage, total capacity,
+     * and percentage to be used by other methods or components within the class.
+     */
+    private void queryDisk() {
+        diskPct = systemStatsService.getDiskUsagePercent();
+        diskTotal = systemStatsService.getDiskMax();
+        diskUsed = systemStatsService.getDiskUsage();
     }
 
     /**
@@ -173,6 +378,11 @@ public class SystemView extends StandardView {
      */
     private void addTrafficData(long trafficUpload, long trafficDownload) {
         SimpleDataItem itemIO = new SimpleDataItem(new TrafficPoint(System.currentTimeMillis(), trafficUpload, trafficDownload));
+
+        // Remove first Item if List is bigger than 100 Items.
+        if (trafficData.getItems().size() > 100) {
+            trafficData.getItems().remove(0);
+        }
 
         // Add Item to List.
         trafficData.addItem(itemIO);
