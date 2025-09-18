@@ -11,6 +11,9 @@ import io.jmix.chartsflowui.component.Chart;
 import io.jmix.chartsflowui.data.item.SimpleDataItem;
 import io.jmix.chartsflowui.kit.component.model.DataSet;
 import io.jmix.chartsflowui.kit.data.chart.ListChartItems;
+import io.jmix.flowui.backgroundtask.BackgroundTask;
+import io.jmix.flowui.backgroundtask.BackgroundWorker;
+import io.jmix.flowui.backgroundtask.TaskLifeCycle;
 import io.jmix.flowui.component.details.JmixDetails;
 import io.jmix.flowui.view.*;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -81,6 +84,8 @@ public class SystemView extends StandardView {
     // Traffic Statistics
     private long trafficDownload;
     private long trafficUpload;
+    @Autowired
+    private BackgroundWorker backgroundWorker;
 
 
     /**
@@ -108,8 +113,15 @@ public class SystemView extends StandardView {
     public void onReady(final ReadyEvent event) {
         Optional<UI> ui = event.getSource().getUI();
 
-        // Update UI if UI Instance is Present.
-        ui.ifPresent(this::update);
+        backgroundWorker.handle(new BackgroundTask<Object, Object>(TimeUnit.SECONDS.toMillis(1)) {
+            @Override
+            public Object run(TaskLifeCycle<Object> taskLifeCycle) throws Exception {
+                // Update UI if UI Instance is Present.
+                ui.ifPresent(SystemView.this::update);
+
+                return null;
+            }
+        }).execute();
     }
 
     /**
