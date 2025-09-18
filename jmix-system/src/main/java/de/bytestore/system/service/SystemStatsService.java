@@ -179,22 +179,22 @@ public class SystemStatsService {
     }
 
     /**
-     * Retrieves the current upload rate in bytes per second.
+     * Retrieves the current upload rate in kilobits per second (kbit/s).
      * This value is measured as the aggregated upload rate across all network interfaces
      * over a specified interval, typically 1 second.
      *
-     * @return the current upload rate in bytes per second as a long value
+     * @return the current upload rate in kbit/s as a long value
      */
     public long getCurrentUpload() {
         return measureNetworkRate(true, 1000);
     }
 
     /**
-     * Retrieves the current download rate in bytes per second.
+     * Retrieves the current download rate in kilobits per second (kbit/s).
      * This value is measured as the aggregated download rate across all network
      * interfaces over a specified interval, typically 1 second.
      *
-     * @return the current download rate in bytes per second as a long value
+     * @return the current download rate in kbit/s as a long value
      */
     public long getCurrentDownload() {
         return measureNetworkRate(false, 1000);
@@ -206,11 +206,11 @@ public class SystemStatsService {
      * network interfaces at the beginning and end of the interval and then dividing
      * the byte difference by the elapsed time.
      *
-     * @param upload           a boolean value; if true, the method calculates upload rate,
-     *                         otherwise it calculates download rate.
-     * @param intervalMillis   the interval duration in milliseconds over which the network
-     *                         rate will be measured.
-     * @return the measured network rate in bytes per second as a long value.
+     * The returned value is in kilobits per second (kbit/s, decimal; 1 kbit = 1000 bit).
+     *
+     * @param upload           if true, calculates the upload rate; otherwise the download rate
+     * @param intervalMillis   the interval duration in milliseconds over which the network rate is measured
+     * @return the measured network rate in kbit/s as a long value
      */
     private long measureNetworkRate(boolean upload, long intervalMillis) {
         List<NetworkIF> nics = systemInfo.getHardware().getNetworkIFs();
@@ -242,7 +242,7 @@ public class SystemStatsService {
         long deltaBytes = Math.max(0L, bytesEnd - bytesStart);
         long elapsedMs = Math.max(1L, t1 - t0);
 
-        // Bytes/s
-        return (long) Math.floor((deltaBytes * 1000.0) / elapsedMs);
+        // kbit/s (1 kbit = 1000 bit). Numerisch entspricht "bits/ms" -> "kbit/s".
+        return (long) Math.floor((deltaBytes * 8.0) / elapsedMs);
     }
 }

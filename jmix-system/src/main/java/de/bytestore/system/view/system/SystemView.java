@@ -172,7 +172,7 @@ public class SystemView extends StandardView {
      * @param trafficDownload the download traffic amount measured in bytes
      */
     private void addTrafficData(long trafficUpload, long trafficDownload) {
-        SimpleDataItem itemIO = new SimpleDataItem(new TrafficPoint(System.currentTimeMillis(), RandomUtils.secure().randomInt(0, 100), RandomUtils.secure().randomInt(0, 100)));
+        SimpleDataItem itemIO = new SimpleDataItem(new TrafficPoint(System.currentTimeMillis(), trafficUpload, trafficDownload));
 
         // Add Item to List.
         trafficData.addItem(itemIO);
