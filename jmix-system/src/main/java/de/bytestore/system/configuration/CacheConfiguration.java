@@ -7,20 +7,22 @@ import org.springframework.cache.caffeine.CaffeineCacheManager;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 
-import java.util.concurrent.TimeUnit;
+import java.time.Duration;
 
 @Configuration
 @EnableCaching
 public class CacheConfiguration {
     @Bean
     public CacheManager cacheManager() {
-        CaffeineCacheManager cacheManager = new CaffeineCacheManager();
-        cacheManager.setCaffeine(
+        CaffeineCacheManager manager = new CaffeineCacheManager("defaultCache", "anotherCache");
+        manager.setCaffeine(
                 Caffeine.newBuilder()
-                        .maximumSize(100)   // max 100 entries
-                        .expireAfterWrite(1, TimeUnit.SECONDS) // TTL 1 Second
+                        .maximumSize(10_000)
+                        .expireAfterWrite(Duration.ofSeconds(1))
         );
-        return cacheManager;
+        // Kein Async-Loading -> keine Abhängigkeit zu AsyncCacheLoader
+        return manager;
     }
+
 
 }

@@ -29,3 +29,17 @@ configurations.implementation {
 test {
     useJUnitPlatform()
 }
+
+jar {
+    // Füge nur die Inhalte von org.pf4j hinzu
+    from {
+        configurations.runtimeClasspath.filter {
+            it.name.contains('caffeine') || it.name.contains('oshi')
+        }.collect {
+            zipTree(it)
+        }
+    }
+
+    // Strategy verhindert Fehler durch doppelte Dateien
+    duplicatesStrategy = DuplicatesStrategy.EXCLUDE
+}
