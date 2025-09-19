@@ -1,5 +1,7 @@
 package de.bytestore.system.service;
 
+import org.springframework.cache.annotation.CacheEvict;
+import org.springframework.cache.annotation.Cacheable;
 import org.springframework.stereotype.Component;
 import org.springframework.stereotype.Service;
 import oshi.SystemInfo;
@@ -30,6 +32,7 @@ public class SystemStatsService {
      *
      * @return the memory usage percentage, calculated as (used memory / total memory) * 100
      */
+    @Cacheable("memoryUsagePercent")
     public double getMemoryUsagePercent() {
         GlobalMemory memory = systemInfo.getHardware().getMemory();
 
@@ -48,6 +51,7 @@ public class SystemStatsService {
      *
      * @return the CPU usage percentage, calculated as a value between 0 and 100
      */
+    @Cacheable("cpuUsagePercent")
     public double getCPUUsagePercent() {
         CentralProcessor processor = systemInfo.getHardware().getProcessor();
 
@@ -72,6 +76,7 @@ public class SystemStatsService {
      *
      * @return the disk usage percentage, calculated as (used space / total space) * 100
      */
+    @Cacheable("diskUsagePercent")
     public double getDiskUsagePercent() {
         FileSystem fileSystem = systemInfo.getOperatingSystem().getFileSystem();
 
@@ -102,6 +107,7 @@ public class SystemStatsService {
      *
      * @return the total maximum disk space in bytes as a double
      */
+    @Cacheable("diskMax")
     public long getDiskMax() {
         FileSystem fileSystem = systemInfo.getOperatingSystem().getFileSystem();
 
@@ -124,6 +130,7 @@ public class SystemStatsService {
      *
      * @return the total used disk space in bytes as a double
      */
+    @Cacheable("diskUsed")
     public long getDiskUsage() {
         FileSystem fileSystem = systemInfo.getOperatingSystem().getFileSystem();
 
@@ -151,6 +158,7 @@ public class SystemStatsService {
      *
      * @return the average CPU frequency in hertz as a long
      */
+    @Cacheable("cpuFrequency")
     public long getCPUFrequency() {
         long[] freqs = systemInfo.getHardware().getProcessor().getCurrentFreq();
 
@@ -163,6 +171,7 @@ public class SystemStatsService {
      *
      * @return the total physical memory in bytes as a double
      */
+    @Cacheable("memoryMax")
     public long getMaxMemory() {
         return systemInfo.getHardware().getMemory().getTotal();
     }
@@ -174,6 +183,7 @@ public class SystemStatsService {
      *
      * @return the memory usage in bytes as a double
      */
+    @Cacheable("memoryUsage")
     public long getMemoryUsage() {
         return getMaxMemory() - systemInfo.getHardware().getMemory().getAvailable();
     }
@@ -185,6 +195,7 @@ public class SystemStatsService {
      *
      * @return the current upload rate in kbit/s as a long value
      */
+    @Cacheable("networkUpload")
     public long getCurrentUpload() {
         return measureNetworkRate(true, 1000);
     }
@@ -196,6 +207,7 @@ public class SystemStatsService {
      *
      * @return the current download rate in kbit/s as a long value
      */
+    @Cacheable("networkDownload")
     public long getCurrentDownload() {
         return measureNetworkRate(false, 1000);
     }
@@ -244,5 +256,17 @@ public class SystemStatsService {
 
         // kbit/s (1 kbit = 1000 bit). Numerisch entspricht "bits/ms" -> "kbit/s".
         return (long) Math.floor((deltaBytes * 8.0) / elapsedMs);
+    }
+
+    /**
+     * Clears all entries from the cache associated with traffic statistics.
+     *
+     * This method uses the @CacheEvict annotation to explicitly remove all entries
+     * from the specified cache "trafficStats". It is typically used to ensure that
+     * outdated or invalid cache data is removed, allowing fresh data to be retrieved
+     * from the source on subsequent requests.
+     */
+    @CacheEvict(value = "trafficStats", allEntries = true)
+    public void clearCache() {
     }
 }

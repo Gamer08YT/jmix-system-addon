@@ -16,12 +16,14 @@ dependencies {
     testRuntimeOnly 'org.hsqldb:hsqldb'
 
     implementation 'com.github.oshi:oshi-core:6.8.3'
+    implementation 'com.github.ben-manes.caffeine:caffeine:3.1.8'
 }
 
 configurations.implementation {
     exclude group: 'com.vaadin', module: 'hilla'
     exclude group: 'com.vaadin', module: 'hilla-dev'
     exclude group: 'com.vaadin', module: 'copilot'
+
 }
 
 test {
