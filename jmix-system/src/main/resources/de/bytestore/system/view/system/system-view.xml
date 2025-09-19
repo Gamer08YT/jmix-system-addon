@@ -29,16 +29,6 @@
                       animationDuration="800" id="trafficChart" width="100%" height="100%" minHeight="15em">
             <charts:tooltip trigger="AXIS">
                 <charts:axisPointer type="CROSS"/>
-                <charts:formatterFunction>
-                    <![CDATA[
-                    function(value){
-                    var d = new Date(parseInt(value, 10));
-                    var pad = n => n.toString().padStart(2,'0');
-                    return d.getFullYear() + '-' + pad(d.getMonth()+1) + '-' + pad(d.getDate()) +
-                    ' ' + pad(d.getHours()) + ':' + pad(d.getMinutes());
-                    }
-                    ]]>
-                </charts:formatterFunction>
             </charts:tooltip>
             <charts:legend/>
 
@@ -57,11 +47,43 @@
                     <charts:axisLine show="true">
                         <charts:lineStyle color="#5470C6"/>
                     </charts:axisLine>
+                    <charts:axisLabel>
+                        <charts:formatterFunction>
+                            <![CDATA[
+                            function(valueText, value) {
+                                var units = ["kbit/s", "Mbit/s", "Gbit/s", "Tbit/s"];
+                                var unitIndex = 0;
+                                var scaledValue = value;
+                                while (scaledValue >= 1000 && unitIndex < units.length - 1) {
+                                    scaledValue /= 1000;
+                                    unitIndex++;
+                                }
+                                return scaledValue.toFixed(1) + " " + units[unitIndex];
+                            }
+                            ]]>
+                        </charts:formatterFunction>
+                    </charts:axisLabel>
                 </charts:yAxis>
                 <charts:yAxis name="Download" position="RIGHT" alignTicks="true">
                     <charts:axisLine show="true">
                         <charts:lineStyle color="#91CC75"/>
                     </charts:axisLine>
+                    <charts:axisLabel>
+                        <charts:formatterFunction>
+                            <![CDATA[
+                            function(valueText, value) {
+                                var units = ["kbit/s", "Mbit/s", "Gbit/s", "Tbit/s"];
+                                var unitIndex = 0;
+                                var scaledValue = value;
+                                while (scaledValue >= 1000 && unitIndex < units.length - 1) {
+                                    scaledValue /= 1000;
+                                    unitIndex++;
+                                }
+                                return scaledValue.toFixed(1) + " " + units[unitIndex];
+                            }
+                            ]]>
+                        </charts:formatterFunction>
+                    </charts:axisLabel>
                 </charts:yAxis>
             </charts:yAxes>
 

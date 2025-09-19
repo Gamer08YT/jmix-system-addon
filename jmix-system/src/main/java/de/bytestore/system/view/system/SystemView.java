@@ -48,6 +48,10 @@ public class SystemView extends StandardView {
     @ViewComponent
     private JmixDetails performanceDetails;
 
+    @Autowired
+    private BackgroundWorker backgroundWorker;
+
+
     private transient ScheduledExecutorService scheduler;
     private transient ScheduledFuture<?> updaterTask;
 
@@ -84,8 +88,6 @@ public class SystemView extends StandardView {
     // Traffic Statistics
     private long trafficDownload;
     private long trafficUpload;
-    @Autowired
-    private BackgroundWorker backgroundWorker;
 
 
     /**
