@@ -21,10 +21,11 @@ The Add-on comes with 1 included View.
 
 ## Features
 
+- Caching system statistics (Saves computing power).
+
 ## Troubleshooting:
 
 ## Screenshots
-
 
 Shield: [![CC BY-NC 4.0][cc-by-nc-shield]][cc-by-nc]
 

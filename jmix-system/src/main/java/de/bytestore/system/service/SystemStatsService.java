@@ -32,7 +32,7 @@ public class SystemStatsService {
      *
      * @return the memory usage percentage, calculated as (used memory / total memory) * 100
      */
-    @Cacheable("memoryUsagePercent")
+    @Cacheable(value = "systemStats", key = "memoryUsagePercent")
     public double getMemoryUsagePercent() {
         GlobalMemory memory = systemInfo.getHardware().getMemory();
 
@@ -51,7 +51,7 @@ public class SystemStatsService {
      *
      * @return the CPU usage percentage, calculated as a value between 0 and 100
      */
-    @Cacheable("cpuUsagePercent")
+    @Cacheable(value = "systemStats", key = "cpuUsagePercent")
     public double getCPUUsagePercent() {
         CentralProcessor processor = systemInfo.getHardware().getProcessor();
 
@@ -76,7 +76,7 @@ public class SystemStatsService {
      *
      * @return the disk usage percentage, calculated as (used space / total space) * 100
      */
-    @Cacheable("diskUsagePercent")
+    @Cacheable(value = "systemStats", key = "diskUsagePercent")
     public double getDiskUsagePercent() {
         FileSystem fileSystem = systemInfo.getOperatingSystem().getFileSystem();
 
@@ -107,7 +107,7 @@ public class SystemStatsService {
      *
      * @return the total maximum disk space in bytes as a double
      */
-    @Cacheable("diskMax")
+    @Cacheable(value = "systemStats", key = "diskMax")
     public long getDiskMax() {
         FileSystem fileSystem = systemInfo.getOperatingSystem().getFileSystem();
 
@@ -130,7 +130,7 @@ public class SystemStatsService {
      *
      * @return the total used disk space in bytes as a double
      */
-    @Cacheable("diskUsed")
+    @Cacheable(value = "systemStats", key = "diskUsed")
     public long getDiskUsage() {
         FileSystem fileSystem = systemInfo.getOperatingSystem().getFileSystem();
 
@@ -158,7 +158,7 @@ public class SystemStatsService {
      *
      * @return the average CPU frequency in hertz as a long
      */
-    @Cacheable("cpuFrequency")
+    @Cacheable(value = "systemStats", key = "cpuFrequency")
     public long getCPUFrequency() {
         long[] freqs = systemInfo.getHardware().getProcessor().getCurrentFreq();
 
@@ -171,7 +171,7 @@ public class SystemStatsService {
      *
      * @return the total physical memory in bytes as a double
      */
-    @Cacheable("memoryMax")
+    @Cacheable(value = "systemStats", key = "memoryMax")
     public long getMaxMemory() {
         return systemInfo.getHardware().getMemory().getTotal();
     }
@@ -183,7 +183,7 @@ public class SystemStatsService {
      *
      * @return the memory usage in bytes as a double
      */
-    @Cacheable("memoryUsage")
+    @Cacheable(value = "systemStats", key = "memoryUsage")
     public long getMemoryUsage() {
         return getMaxMemory() - systemInfo.getHardware().getMemory().getAvailable();
     }
@@ -195,7 +195,7 @@ public class SystemStatsService {
      *
      * @return the current upload rate in kbit/s as a long value
      */
-    @Cacheable("networkUpload")
+    @Cacheable(value = "systemStats", key = "networkUpload")
     public long getCurrentUpload() {
         return measureNetworkRate(true, 1000);
     }
@@ -207,7 +207,7 @@ public class SystemStatsService {
      *
      * @return the current download rate in kbit/s as a long value
      */
-    @Cacheable("networkDownload")
+    @Cacheable(value = "systemStats", key = "networkDownload")
     public long getCurrentDownload() {
         return measureNetworkRate(false, 1000);
     }
@@ -266,7 +266,7 @@ public class SystemStatsService {
      * outdated or invalid cache data is removed, allowing fresh data to be retrieved
      * from the source on subsequent requests.
      */
-    @CacheEvict(value = "trafficStats", allEntries = true)
+    @CacheEvict(value = "systemStats", allEntries = true)
     public void clearCache() {
     }
 }
