@@ -102,6 +102,18 @@ public class SystemView extends StandardView {
     @Subscribe
     public void onBeforeShow(final BeforeShowEvent event) {
         setIndeterminateAll(true);
+
+        Optional<UI> ui = event.getSource().getUI();
+
+        backgroundWorker.handle(new BackgroundTask<Object, Object>(TimeUnit.SECONDS.toMillis(1)) {
+            @Override
+            public Object run(TaskLifeCycle<Object> taskLifeCycle) throws Exception {
+                // Update UI if UI Instance is Present.
+                ui.ifPresent(SystemView.this::update);
+
+                return null;
+            }
+        }).execute();
     }
 
     /**
@@ -114,17 +126,7 @@ public class SystemView extends StandardView {
      */
     @Subscribe
     public void onReady(final ReadyEvent event) {
-        Optional<UI> ui = event.getSource().getUI();
 
-        backgroundWorker.handle(new BackgroundTask<Object, Object>(TimeUnit.SECONDS.toMillis(1)) {
-            @Override
-            public Object run(TaskLifeCycle<Object> taskLifeCycle) throws Exception {
-                // Update UI if UI Instance is Present.
-                ui.ifPresent(SystemView.this::update);
-
-                return null;
-            }
-        }).execute();
     }
 
     /**
