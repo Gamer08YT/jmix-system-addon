@@ -13,6 +13,8 @@ The following table lists the add-on versions compatible with different Jmix pla
     ```
 2. Make sure to replace `<addon-version>` with the compatible version mentioned in the table above.
 
+### Make sure you have installed the Jmix Charts Addon!
+
 ## Provided Views
 
 The Add-on comes with 1 included View.
