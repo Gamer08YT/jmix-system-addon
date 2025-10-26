@@ -1,25 +1,22 @@
 package de.bytestore.system.configuration;
 
-import org.springframework.cache.CacheManager;
-import org.springframework.cache.annotation.EnableCaching;
-import org.springframework.cache.concurrent.ConcurrentMapCache;
-import org.springframework.cache.support.SimpleCacheManager;
-import org.springframework.context.annotation.Bean;
+import org.springframework.boot.autoconfigure.cache.CacheManagerCustomizer;
+import org.springframework.cache.concurrent.ConcurrentMapCacheManager;
 import org.springframework.context.annotation.Configuration;
 
-import java.util.Arrays;
+import static org.codehaus.groovy.runtime.InvokerHelper.asList;
 
 @Configuration
-@EnableCaching
-public class SystemCacheConfiguration {
-    @Bean
-    public CacheManager cacheManager() {
-        SimpleCacheManager cacheManager = new SimpleCacheManager();
+public class SystemCacheConfiguration implements CacheManagerCustomizer<ConcurrentMapCacheManager> {
 
-        cacheManager.setCaches(Arrays.asList(
-                new ConcurrentMapCache("directory")));
-
-        return cacheManager;
+    /**
+     * Customize the cache manager.
+     *
+     * @param cacheManager the {@code CacheManager} to customize
+     */
+    @Override
+    public void customize(ConcurrentMapCacheManager cacheManager) {
+        cacheManager.setCacheNames(asList("directory"));
     }
 }
 
