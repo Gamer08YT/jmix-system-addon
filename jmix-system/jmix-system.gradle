@@ -30,10 +30,9 @@ test {
 }
 
 jar {
-    // Füge nur die Inhalte von org.pf4j hinzu
     from {
         configurations.runtimeClasspath.filter {
-            it.name.contains('caffeine') || it.name.contains('oshi')
+            it.name.contains('oshi')
         }.collect {
             zipTree(it)
         }

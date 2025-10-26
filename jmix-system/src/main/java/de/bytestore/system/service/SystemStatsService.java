@@ -1,7 +1,6 @@
 package de.bytestore.system.service;
 
-import org.springframework.cache.annotation.CacheEvict;
-import org.springframework.cache.annotation.Cacheable;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Component;
 import org.springframework.stereotype.Service;
 import oshi.SystemInfo;
@@ -13,6 +12,7 @@ import oshi.software.os.OSFileStore;
 
 import java.util.Arrays;
 import java.util.List;
+import java.util.concurrent.TimeUnit;
 
 /**
  * The {@code SystemStatsService} class provides methods to fetch system-level
@@ -22,8 +22,12 @@ import java.util.List;
  * This class is registered as both a Spring {@link Component} and {@link Service}.
  */
 @Component
-@Service
+@Service("system_systemStatsService")
 public class SystemStatsService {
+    @Autowired
+    private SystemCacheService systemCacheService;
+
+
     private final SystemInfo systemInfo = new SystemInfo();
 
     /**
@@ -32,16 +36,21 @@ public class SystemStatsService {
      *
      * @return the memory usage percentage, calculated as (used memory / total memory) * 100
      */
-    @Cacheable(value = "systemStats", key = "memoryUsagePercent")
     public double getMemoryUsagePercent() {
-        GlobalMemory memory = systemInfo.getHardware().getMemory();
+        if (systemCacheService.needCache("memoryPercent", TimeUnit.SECONDS.toMillis(1))) {
+            GlobalMemory memory = systemInfo.getHardware().getMemory();
 
-        long totalMemory = memory.getTotal();
-        long availableMemory = memory.getAvailable();
-        long usedMemory = totalMemory - availableMemory;
-        double memoryUsage = ((double) usedMemory / totalMemory) * 100;
+            long totalMemory = memory.getTotal();
+            long availableMemory = memory.getAvailable();
+            long usedMemory = totalMemory - availableMemory;
+            double memoryUsage = ((double) usedMemory / totalMemory) * 100;
 
-        return memoryUsage;
+            systemCacheService.setCached("memoryPercent", memoryUsage);
+
+            return memoryUsage;
+        } else {
+            return (double) systemCacheService.getCached("memoryPercent");
+        }
     }
 
     /**
@@ -51,22 +60,27 @@ public class SystemStatsService {
      *
      * @return the CPU usage percentage, calculated as a value between 0 and 100
      */
-    @Cacheable(value = "systemStats", key = "cpuUsagePercent")
     public double getCPUUsagePercent() {
-        CentralProcessor processor = systemInfo.getHardware().getProcessor();
+        if (systemCacheService.needCache("cpuPercent", TimeUnit.SECONDS.toMillis(1))) {
+            CentralProcessor processor = systemInfo.getHardware().getProcessor();
 
-        long[] prevTicks = processor.getSystemCpuLoadTicks();
+            long[] prevTicks = processor.getSystemCpuLoadTicks();
 
-        try {
-            Thread.sleep(1000); // wait a second to get a proper measurement
-        } catch (InterruptedException e) {
-            throw new RuntimeException(e);
+            try {
+                Thread.sleep(1000); // wait a second to get a proper measurement
+            } catch (InterruptedException e) {
+                throw new RuntimeException(e);
+            }
+
+            long[] ticks = processor.getSystemCpuLoadTicks();
+            double cpuLoad = processor.getSystemCpuLoadBetweenTicks(prevTicks) * 100;
+
+            systemCacheService.setCached("cpuPercent", cpuLoad);
+
+            return cpuLoad;
+        } else {
+            return (double) systemCacheService.getCached("cpuPercent");
         }
-
-        long[] ticks = processor.getSystemCpuLoadTicks();
-        double cpuLoad = processor.getSystemCpuLoadBetweenTicks(prevTicks) * 100;
-
-        return cpuLoad;
     }
 
     /**
@@ -76,29 +90,35 @@ public class SystemStatsService {
      *
      * @return the disk usage percentage, calculated as (used space / total space) * 100
      */
-    @Cacheable(value = "systemStats", key = "diskUsagePercent")
     public double getDiskUsagePercent() {
-        FileSystem fileSystem = systemInfo.getOperatingSystem().getFileSystem();
+        if (systemCacheService.needCache("diskPercent", TimeUnit.SECONDS.toMillis(30))) {
 
-        long totalSpaceAll = 0;
-        long usedSpaceAll = 0;
+            FileSystem fileSystem = systemInfo.getOperatingSystem().getFileSystem();
 
-        for (OSFileStore fs : fileSystem.getFileStores()) {
-            long total = fs.getTotalSpace();
-            long usable = fs.getUsableSpace();
-            long used = total - usable;
+            long totalSpaceAll = 0;
+            long usedSpaceAll = 0;
 
-            if (total > 0) {
-                totalSpaceAll += total;
-                usedSpaceAll += used;
+            for (OSFileStore fs : fileSystem.getFileStores()) {
+                long total = fs.getTotalSpace();
+                long usable = fs.getUsableSpace();
+                long used = total - usable;
+
+                if (total > 0) {
+                    totalSpaceAll += total;
+                    usedSpaceAll += used;
+                }
             }
+
+            double totalDiskUsagePercent = totalSpaceAll > 0
+                    ? ((double) usedSpaceAll / totalSpaceAll) * 100
+                    : 0;
+
+            systemCacheService.setCached("diskPercent", totalDiskUsagePercent);
+
+            return totalDiskUsagePercent;
+        } else {
+            return (double) systemCacheService.getCached("diskPercent");
         }
-
-        double totalDiskUsagePercent = totalSpaceAll > 0
-                ? ((double) usedSpaceAll / totalSpaceAll) * 100
-                : 0;
-
-        return totalDiskUsagePercent;
     }
 
     /**
@@ -107,21 +127,26 @@ public class SystemStatsService {
      *
      * @return the total maximum disk space in bytes as a double
      */
-    @Cacheable(value = "systemStats", key = "diskMax")
     public long getDiskMax() {
-        FileSystem fileSystem = systemInfo.getOperatingSystem().getFileSystem();
+        if (systemCacheService.needCache("diskMax", TimeUnit.SECONDS.toMillis(30))) {
+            FileSystem fileSystem = systemInfo.getOperatingSystem().getFileSystem();
 
-        long totalSpaceAll = 0;
+            long totalSpaceAll = 0;
 
-        for (OSFileStore fs : fileSystem.getFileStores()) {
-            long total = fs.getTotalSpace();
+            for (OSFileStore fs : fileSystem.getFileStores()) {
+                long total = fs.getTotalSpace();
 
-            if (total > 0) {
-                totalSpaceAll += total;
+                if (total > 0) {
+                    totalSpaceAll += total;
+                }
             }
-        }
 
-        return totalSpaceAll;
+            systemCacheService.setCached("diskMax", totalSpaceAll);
+
+            return totalSpaceAll;
+        } else {
+            return (long) systemCacheService.getCached("diskMax");
+        }
     }
 
     /**
@@ -130,25 +155,30 @@ public class SystemStatsService {
      *
      * @return the total used disk space in bytes as a double
      */
-    @Cacheable(value = "systemStats", key = "diskUsed")
     public long getDiskUsage() {
-        FileSystem fileSystem = systemInfo.getOperatingSystem().getFileSystem();
+        if (systemCacheService.needCache("diskUsage", TimeUnit.SECONDS.toMillis(30))) {
+            FileSystem fileSystem = systemInfo.getOperatingSystem().getFileSystem();
 
-        long totalSpaceAll = 0;
-        long usedSpaceAll = 0;
+            long totalSpaceAll = 0;
+            long usedSpaceAll = 0;
 
-        for (OSFileStore fs : fileSystem.getFileStores()) {
-            long total = fs.getTotalSpace();
-            long usable = fs.getUsableSpace();
-            long used = total - usable;
+            for (OSFileStore fs : fileSystem.getFileStores()) {
+                long total = fs.getTotalSpace();
+                long usable = fs.getUsableSpace();
+                long used = total - usable;
 
-            if (total > 0) {
-                totalSpaceAll += total;
-                usedSpaceAll += used;
+                if (total > 0) {
+                    totalSpaceAll += total;
+                    usedSpaceAll += used;
+                }
             }
-        }
 
-        return usedSpaceAll;
+            systemCacheService.setCached("diskUsage", usedSpaceAll);
+
+            return usedSpaceAll;
+        } else {
+            return (long) systemCacheService.getCached("diskUsage");
+        }
     }
 
     /**
@@ -158,11 +188,18 @@ public class SystemStatsService {
      *
      * @return the average CPU frequency in hertz as a long
      */
-    @Cacheable(value = "systemStats", key = "cpuFrequency")
     public long getCPUFrequency() {
-        long[] freqs = systemInfo.getHardware().getProcessor().getCurrentFreq();
+        if (systemCacheService.needCache("cpuFreq", TimeUnit.SECONDS.toMillis(1))) {
+            long[] freqs = systemInfo.getHardware().getProcessor().getCurrentFreq();
+            long valueIO = (long) Arrays.stream(freqs).average().orElse(0.0);
 
-        return (long) Arrays.stream(freqs).average().orElse(0.0);
+
+            systemCacheService.setCached("cpuFreq", valueIO);
+
+            return valueIO;
+        } else {
+            return (long) systemCacheService.getCached("cpuFreq");
+        }
     }
 
     /**
@@ -171,9 +208,16 @@ public class SystemStatsService {
      *
      * @return the total physical memory in bytes as a double
      */
-    @Cacheable(value = "systemStats", key = "memoryMax")
     public long getMaxMemory() {
-        return systemInfo.getHardware().getMemory().getTotal();
+        if (systemCacheService.needCache("memoryMax", TimeUnit.MINUTES.toMillis(1))) {
+            long valueIO = systemInfo.getHardware().getMemory().getTotal();
+
+            systemCacheService.setCached("memoryMax", valueIO);
+
+            return valueIO;
+        } else {
+            return (long) systemCacheService.getCached("memoryMax");
+        }
     }
 
     /**
@@ -183,9 +227,16 @@ public class SystemStatsService {
      *
      * @return the memory usage in bytes as a double
      */
-    @Cacheable(value = "systemStats", key = "memoryUsage")
     public long getMemoryUsage() {
-        return getMaxMemory() - systemInfo.getHardware().getMemory().getAvailable();
+        if (systemCacheService.needCache("memoryUsage", TimeUnit.SECONDS.toMillis(1))) {
+            long valueIO = getMaxMemory() - systemInfo.getHardware().getMemory().getAvailable();
+
+            systemCacheService.setCached("memoryUsage", valueIO);
+
+            return valueIO;
+        } else {
+            return (long) systemCacheService.getCached("memoryUsage");
+        }
     }
 
     /**
@@ -195,9 +246,16 @@ public class SystemStatsService {
      *
      * @return the current upload rate in kbit/s as a long value
      */
-    @Cacheable(value = "systemStats", key = "networkUpload")
     public long getCurrentUpload() {
-        return measureNetworkRate(true, 1000);
+        if (systemCacheService.needCache("currentUpload", TimeUnit.SECONDS.toMillis(1))) {
+            long valueIO = measureNetworkRate(true, 1000);
+
+            systemCacheService.setCached("currentUpload", valueIO);
+
+            return valueIO;
+        } else {
+            return (long) systemCacheService.getCached("currentUpload");
+        }
     }
 
     /**
@@ -207,9 +265,16 @@ public class SystemStatsService {
      *
      * @return the current download rate in kbit/s as a long value
      */
-    @Cacheable(value = "systemStats", key = "networkDownload")
     public long getCurrentDownload() {
-        return measureNetworkRate(false, 1000);
+        if (systemCacheService.needCache("currentDownload", TimeUnit.SECONDS.toMillis(1))) {
+            long valueIO = measureNetworkRate(false, 1000);
+
+            systemCacheService.setCached("currentDownload", valueIO);
+
+            return valueIO;
+        } else {
+            return (long) systemCacheService.getCached("currentDownload");
+        }
     }
 
     /**
@@ -258,15 +323,5 @@ public class SystemStatsService {
         return (long) Math.floor((deltaBytes * 8.0) / elapsedMs);
     }
 
-    /**
-     * Clears all entries from the cache associated with traffic statistics.
-     *
-     * This method uses the @CacheEvict annotation to explicitly remove all entries
-     * from the specified cache "trafficStats". It is typically used to ensure that
-     * outdated or invalid cache data is removed, allowing fresh data to be retrieved
-     * from the source on subsequent requests.
-     */
-    @CacheEvict(value = "systemStats", allEntries = true)
-    public void clearCache() {
-    }
+
 }

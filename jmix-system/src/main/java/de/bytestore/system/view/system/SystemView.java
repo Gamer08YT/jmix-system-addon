@@ -6,6 +6,7 @@ import com.vaadin.flow.component.UI;
 import com.vaadin.flow.router.Route;
 import de.bytestore.system.chart.TrafficPoint;
 import de.bytestore.system.components.system.StatisticsCard;
+import de.bytestore.system.service.SystemCacheService;
 import de.bytestore.system.service.SystemStatsService;
 import io.jmix.chartsflowui.component.Chart;
 import io.jmix.chartsflowui.data.item.SimpleDataItem;
