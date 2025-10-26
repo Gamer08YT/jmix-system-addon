@@ -20,6 +20,8 @@ public class StatisticsProcess extends Composite<VerticalLayout> {
     public StatisticsProcess() {
         cardProgress = new ProgressBar();
 
+        cardProgress.setHeight("0.5rem");
+
         getContent().add(cardProgress);
     }
 
