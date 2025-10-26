@@ -20,8 +20,8 @@
         <details id="trafficDetails" opened="true" width="100%" themeNames="filled" summaryText="msg://traffic">
             <hbox id="trafficBox" width="100%">
                 <!-- UPLOAD AND DOWNLOAD CHART -->
-                <charts:chart animation="true" animationEasing="cubicOut"
-                              animationDuration="800" id="trafficChart" width="100%" height="100%" minHeight="15em">
+                <charts:chart animation="true" backgroundColor="transparent" animationEasing="cubicOut"
+                              animationDuration="800" id="trafficChart" width="100%" minWidth="10rem" height="20rem" minHeight="20em">
                     <charts:tooltip trigger="AXIS">
                         <charts:axisPointer type="CROSS"/>
                         <charts:formatterFunction>
