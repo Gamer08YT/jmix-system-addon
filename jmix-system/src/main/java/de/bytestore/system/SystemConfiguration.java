@@ -46,7 +46,7 @@ import java.util.Collections;
 @Configuration
 @ComponentScan
 @ConfigurationPropertiesScan
-@JmixModule(dependsOn = {EclipselinkConfiguration.class, FlowuiConfiguration.class, ChartsFlowuiConfiguration.class})
+@JmixModule(dependsOn = {EclipselinkConfiguration.class, FlowuiConfiguration.class, ChartsFlowuiConfiguration.class}, id = "jmix-system-addon")
 @PropertySource(name = "de.bytestore.system", value = "classpath:/de/bytestore/system/module.properties")
 public class SystemConfiguration {
 

@@ -1,4 +1,6 @@
-archivesBaseName = 'jmix-system-starter'
+base {
+    archivesName = 'jmix-system-starter'
+}
 
 jmix {
     entitiesEnhancing {

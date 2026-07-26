@@ -1,4 +1,6 @@
-archivesBaseName = 'jmix-system'
+base {
+    archivesName = 'jmix-system'
+}
 
 dependencies {
     api 'io.jmix.charts:jmix-charts-flowui-starter'
@@ -12,10 +14,12 @@ dependencies {
         exclude group: 'org.junit.vintage', module: 'junit-vintage-engine'
     }
     testImplementation 'org.springframework.boot:spring-boot-starter-web'
+    testRuntimeOnly 'org.junit.platform:junit-platform-launcher'
 
     testRuntimeOnly 'org.hsqldb:hsqldb'
 
-    implementation 'com.github.oshi:oshi-core:6.8.3'
+    // Source: https://mvnrepository.com/artifact/com.github.oshi/oshi-core
+    implementation("com.github.oshi:oshi-core:7.4.1")
 }
 
 configurations.implementation {
