@@ -102,6 +102,7 @@ public class StatisticsCardTitle extends Composite<HorizontalLayout> {
 
         // Do to Vaadin 25 limitations (Public images are 403 now).
         titleImage.setSrc(readSvgAsBase64(imageSrc));
+        titleImage.setHeight("1.75rem");
 
         clearWrapperAndSet(titleImage);
     }
