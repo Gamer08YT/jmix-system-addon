@@ -20,6 +20,8 @@ dependencies {
 
     // Source: https://mvnrepository.com/artifact/com.github.oshi/oshi-core
     implementation("com.github.oshi:oshi-core:7.4.1")
+    implementation("com.sun.jna:jna:5.14.0")
+    implementation("com.sun.jna:jna-platform:5.14.0")
 }
 
 configurations.implementation {

@@ -1,6 +1,10 @@
 package de.bytestore.system.service;
 
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.boot.context.event.ApplicationStartedEvent;
+import org.springframework.context.event.EventListener;
 import org.springframework.stereotype.Component;
 import org.springframework.stereotype.Service;
 import oshi.SystemInfo;
@@ -24,11 +28,23 @@ import java.util.concurrent.TimeUnit;
 @Component
 @Service("system_systemStatsService")
 public class SystemStatsService {
+    private static final Logger log = LoggerFactory.getLogger(SystemStatsService.class);
+
     @Autowired
     private SystemCacheService systemCacheService;
 
     // Store System Info Instance.
     private final SystemInfo systemInfo = new SystemInfo();
+
+    @EventListener
+    public void onApplicationStarted(final ApplicationStartedEvent event) {
+        if(systemInfo.getOperatingSystem() == null)
+            log.error("Unable to initialize oshi.");
+        else
+            log.info("Initialized oshi.");
+    }
+
+
 
     /**
      * Retrieves the current memory usage as a percentage.
