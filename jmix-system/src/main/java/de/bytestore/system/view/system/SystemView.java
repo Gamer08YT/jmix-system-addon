@@ -1,17 +1,21 @@
 package de.bytestore.system.view.system;
 
+import com.flowingcode.vaadin.addons.xterm.XTerm;
 import com.vaadin.flow.component.AttachEvent;
 import com.vaadin.flow.component.DetachEvent;
 import com.vaadin.flow.component.UI;
 import com.vaadin.flow.router.Route;
 import de.bytestore.system.chart.TrafficPoint;
 import de.bytestore.system.components.system.StatisticsCard;
+import de.bytestore.system.service.LogBufferService;
 import de.bytestore.system.service.SystemCacheService;
 import de.bytestore.system.service.SystemStatsService;
+import de.bytestore.system.service.interfaces.LogUpdater;
 import io.jmix.chartsflowui.component.Chart;
 import io.jmix.chartsflowui.data.item.SimpleDataItem;
 import io.jmix.chartsflowui.kit.component.model.DataSet;
 import io.jmix.chartsflowui.kit.data.chart.ListChartItems;
+import io.jmix.core.Messages;
 import io.jmix.flowui.backgroundtask.BackgroundTask;
 import io.jmix.flowui.backgroundtask.BackgroundWorker;
 import io.jmix.flowui.backgroundtask.TaskLifeCycle;
@@ -59,6 +63,9 @@ public class SystemView extends StandardView {
     // Store Traffic Chart Items.
     private final ListChartItems<SimpleDataItem> trafficData = new ListChartItems<>();
 
+    // UUID to attach/detach.
+    private final String instanceId = java.util.UUID.randomUUID().toString();
+
     /**
      * Represents the state of whether all progress indicators (CPU, memory, and disk components)
      * are in an indeterminate state.
@@ -89,6 +96,17 @@ public class SystemView extends StandardView {
     // Traffic Statistics
     private long trafficDownload;
     private long trafficUpload;
+    @Autowired
+    private Messages messages;
+    @ViewComponent
+    private MessageBundle messageBundle;
+    @ViewComponent
+    private JmixDetails consoleDetails;
+
+    // Store Terminal Instance.
+    private XTerm term;
+    @Autowired
+    private LogBufferService logBufferService;
 
 
     /**
@@ -114,6 +132,25 @@ public class SystemView extends StandardView {
                 return null;
             }
         }).execute();
+
+        // Replace missing Locale Messages.
+        cpu.setTitle(messageBundle.getMessage("cpu"));
+        memory.setTitle(messageBundle.getMessage("memory"));
+        disk.setTitle(messageBundle.getMessage("disk"));
+
+        // Append Console.
+        this.prepareConsole();
+    }
+
+    /**
+     * Prepares the console for use by creating and configuring an instance of XTerm.
+     * The console is set to occupy the full width and is added to the consoleDetails collection.
+     */
+    private void prepareConsole() {
+        term = new XTerm();
+        term.setWidthFull();
+
+        consoleDetails.add(term);
     }
 
     /**
@@ -318,6 +355,10 @@ public class SystemView extends StandardView {
             // Update UI.
             this.update(ui);
         }, 0, 2, TimeUnit.SECONDS);
+
+        // Attach Console.
+        logBufferService.attach(ui.getUIId(), line -> term.writeln(line));
+
     }
 
     /**
@@ -439,6 +480,8 @@ public class SystemView extends StandardView {
      */
     @Subscribe
     public void onDetachEvent(final DetachEvent event) {
+        UI ui = event.getUI();
+
         // Stop background task
         if (updaterTask != null && !updaterTask.isCancelled()) {
             updaterTask.cancel(true);
@@ -451,5 +494,8 @@ public class SystemView extends StandardView {
 
         // Disable polling again
         event.getUI().setPollInterval(-1);
+
+        // Detach from log buffer service.
+        logBufferService.detach(ui.getUIId(), instanceId);
     }
 }

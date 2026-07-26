@@ -20,6 +20,10 @@ subprojects {
         maven {
             url = 'https://nexus.jmix.io/repository/public'
         }
+        maven {
+            name = "vaadin-addons"
+            url = uri("https://maven.vaadin.com/vaadin-addons")
+        }
     }
 
     jmix {

@@ -1,5 +1,9 @@
 # Jmix System Addon
 
+### Version 3.0.0
+
+When using Version 3.0.0 of this addon, please use Java 25, because this Version of the addon uses the never OSHI FFM Lib.
+
 ## Manual Installation
 
 The following table lists the add-on versions compatible with different Jmix platform versions:

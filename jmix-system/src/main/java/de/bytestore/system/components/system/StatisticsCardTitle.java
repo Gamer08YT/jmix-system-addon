@@ -5,19 +5,28 @@ import com.vaadin.flow.component.Composite;
 import com.vaadin.flow.component.html.Image;
 import com.vaadin.flow.component.html.Span;
 import com.vaadin.flow.component.icon.Icon;
+import com.vaadin.flow.component.icon.SvgIcon;
 import com.vaadin.flow.component.icon.VaadinIcon;
 import com.vaadin.flow.component.orderedlayout.FlexComponent;
 import com.vaadin.flow.component.orderedlayout.HorizontalLayout;
+import com.vaadin.flow.server.streams.DownloadHandler;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+
+import java.io.IOException;
+import java.io.InputStream;
+import java.util.Base64;
 
 /**
  * A component that represents a title for a statistics card, incorporating a text label and
  * either an icon or an image. The component organizes its content in a horizontal layout.
- *
+ * <p>
  * This class provides constructors for initializing the title with either an icon or an image,
  * as well as methods to update the title text, the icon, or the image dynamically. The layout
  * is designed to align its contents centrally.
  */
 public class StatisticsCardTitle extends Composite<HorizontalLayout> {
+    private static final Logger log = LoggerFactory.getLogger(StatisticsCardTitle.class);
     private final Span titleText;
     private final HorizontalLayout iconWrapper;
     private Icon titleIcon = new Icon(VaadinIcon.INFO);
@@ -89,9 +98,28 @@ public class StatisticsCardTitle extends Composite<HorizontalLayout> {
      * @param imageSrc the source URL or path to the image to be displayed
      */
     public void setImage(String imageSrc) {
-        titleImage.setSrc(imageSrc);
+        log.info("Streaming: /META-INF/resources/icons/" + imageSrc);
+
+        // Do to Vaadin 25 limitations (Public images are 403 now).
+        titleImage.setSrc(readSvgAsBase64(imageSrc));
 
         clearWrapperAndSet(titleImage);
+    }
+
+    // Workarround because Vaadin DownloadHandler not worked for me :(
+    private String readSvgAsBase64(String imageSrc) {
+        String path = "/META-INF/resources/icons/" + imageSrc;
+
+        try (InputStream inputStream = getClass().getResourceAsStream(path)) {
+            if (inputStream == null) {
+                throw new IllegalArgumentException("SVG not found: " + path);
+            }
+
+            return "data:image/svg+xml;base64,"
+                    + Base64.getEncoder().encodeToString(inputStream.readAllBytes());
+        } catch (IOException e) {
+            throw new RuntimeException("Could not read SVG: " + path, e);
+        }
     }
 
     /**

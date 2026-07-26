@@ -23,6 +23,7 @@ import com.vaadin.flow.component.orderedlayout.VerticalLayout;
  */
 @CssImport("./src/system/jmix-system.css")
 public class StatisticsCard extends Composite<VerticalLayout> implements HasSize {
+    
     private final StatisticsCardTitle titleComponent;
     private final StatisticsProcess progressComponent;
 

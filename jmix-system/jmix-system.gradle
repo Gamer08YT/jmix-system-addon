@@ -18,27 +18,25 @@ dependencies {
 
     testRuntimeOnly 'org.hsqldb:hsqldb'
 
-    // Source: https://mvnrepository.com/artifact/com.github.oshi/oshi-core
-    implementation("com.github.oshi:oshi-core:7.4.1")
-    implementation("com.sun.jna:jna:5.14.0")
-    implementation("com.sun.jna:jna-platform:5.14.0")
+    // Source: https://mvnrepository.com/artifact/com.github.oshi/oshi-core-ffm
+    implementation("com.github.oshi:oshi-core-ffm:7.4.1")
+
+    // Add Xterm Addon
+    implementation 'com.flowingcode.addons:xterm-console:3.3.0'
+    implementation 'com.flowingcode.vaadin:json-migration-helper:0.9.2'
 }
 
 configurations.implementation {
     exclude group: 'com.vaadin', module: 'hilla'
     exclude group: 'com.vaadin', module: 'hilla-dev'
     exclude group: 'com.vaadin', module: 'copilot'
-
 }
 
-test {
-    useJUnitPlatform()
-}
 
 jar {
     from {
         configurations.runtimeClasspath.filter {
-            it.name.contains('oshi')
+            it.name.contains('caffeine') || it.name.contains('oshi') || it.name.contains('xterm-console') || it.name.contains('elemental') || it.name.contains('json-migration-helper')
         }.collect {
             zipTree(it)
         }
@@ -46,4 +44,8 @@ jar {
 
     // Strategy verhindert Fehler durch doppelte Dateien
     duplicatesStrategy = DuplicatesStrategy.EXCLUDE
+}
+
+test {
+    useJUnitPlatform()
 }

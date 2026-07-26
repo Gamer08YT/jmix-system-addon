@@ -14,9 +14,9 @@ import javax.sql.DataSource;
 
 @SpringBootConfiguration
 @EnableAutoConfiguration
-@Import(SystemConfiguration.class)
+@Import(SystemAddonConfiguration.class)
 @PropertySource("classpath:/de/bytestore/system/test-app.properties")
-@JmixModule(id = "de.bytestore.system.test", dependsOn = SystemConfiguration.class)
+@JmixModule(id = "de.bytestore.system.test", dependsOn = SystemAddonConfiguration.class)
 public class SystemTestConfiguration {
 
     @Bean

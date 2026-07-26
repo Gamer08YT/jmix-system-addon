@@ -1,5 +1,6 @@
 package de.bytestore.system;
 
+import de.bytestore.system.service.LogBufferService;
 import io.jmix.chartsflowui.ChartsFlowuiConfiguration;
 import io.jmix.core.annotation.JmixModule;
 import io.jmix.core.impl.scanning.AnnotationScanMetadataReaderFactory;
@@ -7,12 +8,14 @@ import io.jmix.eclipselink.EclipselinkConfiguration;
 import io.jmix.flowui.FlowuiConfiguration;
 import io.jmix.flowui.sys.ActionsConfiguration;
 import io.jmix.flowui.sys.ViewControllersConfiguration;
+import org.springframework.boot.context.event.ApplicationStartedEvent;
 import org.springframework.boot.context.properties.ConfigurationPropertiesScan;
 import org.springframework.context.ApplicationContext;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.ComponentScan;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.context.annotation.PropertySource;
+import org.springframework.context.event.EventListener;
 
 import java.util.Collections;
 
@@ -48,7 +51,13 @@ import java.util.Collections;
 @ConfigurationPropertiesScan
 @JmixModule(dependsOn = {EclipselinkConfiguration.class, FlowuiConfiguration.class, ChartsFlowuiConfiguration.class}, id = "jmix-system-addon")
 @PropertySource(name = "de.bytestore.system", value = "classpath:/de/bytestore/system/module.properties")
-public class SystemConfiguration {
+public class SystemAddonConfiguration {
+
+    private final LogBufferService logBufferService;
+
+    public SystemAddonConfiguration(LogBufferService logBufferService) {
+        this.logBufferService = logBufferService;
+    }
 
     /**
      * Configures and provides a {@link ViewControllersConfiguration} bean for the "de.bytestore.system" package.
@@ -83,4 +92,11 @@ public class SystemConfiguration {
         actions.setBasePackages(Collections.singletonList("de.bytestore.system"));
         return actions;
     }
+
+    @EventListener
+    public void onApplicationStarted(final ApplicationStartedEvent event) {
+        logBufferService.startListening();
+    }
+
+
 }

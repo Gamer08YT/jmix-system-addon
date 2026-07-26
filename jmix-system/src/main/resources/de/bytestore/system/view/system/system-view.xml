@@ -7,14 +7,20 @@
         <details id="performanceDetails" opened="true" width="100%" themeNames="filled" summaryText="msg://utilization">
             <hbox id="performanceBox" width="100%">
                 <!-- CPU CARD -->
-                <system:statisticscard id="cpu" title="msg://cpu" image="icons/processor.svg"/>
+                <system:statisticscard id="cpu" title="msg://cpu" image="processor.svg"/>
                 <!-- MEMORY CARD -->
-                <system:statisticscard id="memory" title="msg://memory" image="icons/memory.svg"/>
+                <system:statisticscard id="memory" title="msg://memory" image="memory.svg"/>
                 <!-- DISK CARD -->
-                <system:statisticscard id="disk" title="msg://disk" image="icons/hdd.svg"/>
+                <system:statisticscard id="disk" title="msg://disk" image="hdd.svg"/>
             </hbox>
         </details>
         <!-- END: UTILIZATION DETAILS -->
+
+        <!-- START: CONSOLE DETAILS -->
+        <details id="consoleDetails" opened="true" width="100%" themeNames="filled" summaryText="msg://console">
+
+        </details>
+        <!-- END: CONSOLE DETAILS -->
 
         <!-- START: TRAFFIC DETAILS -->
         <details id="trafficDetails" opened="true" width="100%" themeNames="filled" summaryText="msg://traffic">
