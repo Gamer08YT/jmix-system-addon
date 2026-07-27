@@ -21,9 +21,9 @@ import com.vaadin.flow.component.orderedlayout.VerticalLayout;
  * The {@code StatisticsCard} class provides methods for updating the title text, icon, image, progress value,
  * and other progress bar attributes dynamically.
  */
-@CssImport("./src/system/jmix-system.css")
+@CssImport("./system/jmix-system.css")
 public class StatisticsCard extends Composite<VerticalLayout> implements HasSize {
-    
+
     private final StatisticsCardTitle titleComponent;
     private final StatisticsProcess progressComponent;
 

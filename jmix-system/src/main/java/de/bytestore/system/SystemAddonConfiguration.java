@@ -1,5 +1,6 @@
 package de.bytestore.system;
 
+import com.vaadin.flow.component.dependency.StyleSheet;
 import de.bytestore.system.service.LogBufferService;
 import io.jmix.chartsflowui.ChartsFlowuiConfiguration;
 import io.jmix.core.annotation.JmixModule;
@@ -51,6 +52,7 @@ import java.util.Collections;
 @ConfigurationPropertiesScan
 @JmixModule(dependsOn = {EclipselinkConfiguration.class, FlowuiConfiguration.class, ChartsFlowuiConfiguration.class}, id = "jmix-system-addon")
 @PropertySource(name = "de.bytestore.system", value = "classpath:/de/bytestore/system/module.properties")
+@StyleSheet("system/jmix-system.css")
 public class SystemAddonConfiguration {
 
     private final LogBufferService logBufferService;

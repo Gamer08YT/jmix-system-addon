@@ -98,10 +98,8 @@ public class StatisticsCardTitle extends Composite<HorizontalLayout> {
      * @param imageSrc the source URL or path to the image to be displayed
      */
     public void setImage(String imageSrc) {
-        log.info("Streaming: /META-INF/resources/icons/" + imageSrc);
-
         // Do to Vaadin 25 limitations (Public images are 403 now).
-        titleImage.setSrc(readSvgAsBase64(imageSrc));
+        titleImage.setSrc(DownloadHandler.forClassResource(getClass(), "/META-INF/resources/icons/" + imageSrc));
         titleImage.setHeight("1.75rem");
 
         clearWrapperAndSet(titleImage);
