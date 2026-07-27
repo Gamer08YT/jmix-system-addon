@@ -24,7 +24,7 @@
 
         <!-- START: TRAFFIC DETAILS -->
         <details id="trafficDetails" opened="true" width="100%" themeNames="filled" summaryText="msg://traffic">
-            <hbox id="trafficBox" width="100%">
+            <hbox id="trafficBox" spacing="false" padding="false" width="100%">
                 <!-- UPLOAD AND DOWNLOAD CHART -->
                 <charts:chart animation="true" backgroundColor="transparent" animationEasing="cubicOut"
                               animationDuration="800" id="trafficChart" width="100%" minWidth="10rem" height="20rem" minHeight="20em">

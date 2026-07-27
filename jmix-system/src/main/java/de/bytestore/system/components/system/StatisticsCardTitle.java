@@ -105,22 +105,6 @@ public class StatisticsCardTitle extends Composite<HorizontalLayout> {
         clearWrapperAndSet(titleImage);
     }
 
-    // Workarround because Vaadin DownloadHandler not worked for me :(
-    private String readSvgAsBase64(String imageSrc) {
-        String path = "/META-INF/resources/icons/" + imageSrc;
-
-        try (InputStream inputStream = getClass().getResourceAsStream(path)) {
-            if (inputStream == null) {
-                throw new IllegalArgumentException("SVG not found: " + path);
-            }
-
-            return "data:image/svg+xml;base64,"
-                    + Base64.getEncoder().encodeToString(inputStream.readAllBytes());
-        } catch (IOException e) {
-            throw new RuntimeException("Could not read SVG: " + path, e);
-        }
-    }
-
     /**
      * Initializes and configures the content layout for this component.
      *

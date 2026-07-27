@@ -149,6 +149,7 @@ public class SystemView extends StandardView {
     private void prepareConsole() {
         term = new XTerm();
         term.setWidthFull();
+        term.setFitOnResize(true);
 
         consoleDetails.add(term);
     }

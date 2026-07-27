@@ -111,22 +111,19 @@ public class SystemStatsService {
 
             FileSystem fileSystem = systemInfo.getOperatingSystem().getFileSystem();
 
-            long totalSpaceAll = 0;
-            long usedSpaceAll = 0;
+            long totalSpace = 0;
+            long usedSpace = 0;
 
             for (OSFileStore fs : fileSystem.getFileStores()) {
-                long total = fs.getTotalSpace();
-                long usable = fs.getUsableSpace();
-                long used = total - usable;
-
-                if (total > 0) {
-                    totalSpaceAll += total;
-                    usedSpaceAll += used;
+                if ("/".equals(fs.getMount())) { // Only consider the root file system
+                    totalSpace = fs.getTotalSpace();
+                    usedSpace = totalSpace - fs.getUsableSpace();
+                    break;
                 }
             }
 
-            double totalDiskUsagePercent = totalSpaceAll > 0
-                    ? ((double) usedSpaceAll / totalSpaceAll) * 100
+            double totalDiskUsagePercent = totalSpace > 0
+                    ? ((double) usedSpace / totalSpace) * 100
                     : 0;
 
             systemCacheService.setCached("diskPercent", totalDiskUsagePercent);
@@ -147,19 +144,18 @@ public class SystemStatsService {
         if (systemCacheService.needCache("diskMax", TimeUnit.SECONDS.toMillis(30))) {
             FileSystem fileSystem = systemInfo.getOperatingSystem().getFileSystem();
 
-            long totalSpaceAll = 0;
+            long totalSpace = 0;
 
             for (OSFileStore fs : fileSystem.getFileStores()) {
-                long total = fs.getTotalSpace();
-
-                if (total > 0) {
-                    totalSpaceAll += total;
+                if ("/".equals(fs.getMount())) { // Only consider the root file system
+                    totalSpace = fs.getTotalSpace();
+                    break;
                 }
             }
 
-            systemCacheService.setCached("diskMax", totalSpaceAll);
+            systemCacheService.setCached("diskMax", totalSpace);
 
-            return totalSpaceAll;
+            return totalSpace;
         } else {
             return (long) systemCacheService.getCached("diskMax");
         }
@@ -175,23 +171,18 @@ public class SystemStatsService {
         if (systemCacheService.needCache("diskUsage", TimeUnit.SECONDS.toMillis(30))) {
             FileSystem fileSystem = systemInfo.getOperatingSystem().getFileSystem();
 
-            long totalSpaceAll = 0;
-            long usedSpaceAll = 0;
+            long usedSpace = 0;
 
             for (OSFileStore fs : fileSystem.getFileStores()) {
-                long total = fs.getTotalSpace();
-                long usable = fs.getUsableSpace();
-                long used = total - usable;
-
-                if (total > 0) {
-                    totalSpaceAll += total;
-                    usedSpaceAll += used;
+                if ("/".equals(fs.getMount())) { // Only consider the root file system
+                    usedSpace = fs.getTotalSpace() - fs.getUsableSpace();
+                    break;
                 }
             }
 
-            systemCacheService.setCached("diskUsage", usedSpaceAll);
+            systemCacheService.setCached("diskUsage", usedSpace);
 
-            return usedSpaceAll;
+            return usedSpace;
         } else {
             return (long) systemCacheService.getCached("diskUsage");
         }
