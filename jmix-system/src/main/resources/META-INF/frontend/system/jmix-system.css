@@ -4,7 +4,8 @@
  */
 
 .statistics-card {
-    background-color: var(--lumo-contrast-10pct);
+    background-color: antiquewhite;
+    #background-color: var(--lumo-contrast-10pct);
     border-radius: var(--lumo-border-radius-m);
     padding: var(--lumo-space-m);
 }

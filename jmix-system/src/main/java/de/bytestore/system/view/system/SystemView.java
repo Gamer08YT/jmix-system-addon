@@ -281,7 +281,9 @@ public class SystemView extends StandardView {
      **/
     private void updateDisk() {
         disk.setProgressColored(diskPct / 100d);
-        disk.setProgressTooltip(FormatUtil.formatBytes(diskUsed) + " / " + FormatUtil.formatBytes(diskTotal));
+        // Use decimal (GB, 1000^3) units to match how macOS/Finder reports disk capacity,
+        // instead of formatBytes() which returns binary (GiB, 1024^3) values.
+        disk.setProgressTooltip(FormatUtil.formatBytesDecimal(diskUsed) + " / " + FormatUtil.formatBytesDecimal(diskTotal));
     }
 
     /**
