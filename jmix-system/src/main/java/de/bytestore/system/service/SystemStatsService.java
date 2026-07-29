@@ -10,6 +10,8 @@ import org.springframework.stereotype.Service;
 import oshi.ffm.SystemInfo;
 import oshi.hardware.CentralProcessor;
 import oshi.hardware.GlobalMemory;
+import oshi.hardware.HWDiskStore;
+import oshi.hardware.HWPartition;
 import oshi.hardware.NetworkIF;
 import oshi.software.os.FileSystem;
 import oshi.software.os.OSFileStore;
@@ -17,7 +19,10 @@ import de.bytestore.system.model.DriveStore;
 
 import java.util.ArrayList;
 import java.util.Arrays;
+import java.util.HashMap;
+import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Map;
 import java.util.concurrent.TimeUnit;
 
 /**
@@ -191,38 +196,80 @@ public class SystemStatsService {
     }
 
     /**
-     * Retrieves a snapshot of all mounted drives (file stores) and their storage utilization.
-     * Only file stores that report a positive total capacity are included, filtering out
-     * the numerous pseudo/virtual file systems reported by the operating system.
+     * Retrieves a snapshot of the real (physical) drives and their storage utilization.
      *
-     * The used space is calculated as {@code total - usable}, consistent with the aggregated
-     * disk statistics, so the values match the ones shown in the disk usage card.
+     * Only file stores that are backed by real physical media are reported. This deliberately
+     * excludes the noise the operating system otherwise exposes as file stores:
+     * <ul>
+     *     <li>pseudo/virtual file systems without capacity (devfs, tmpfs, nullfs, ...),</li>
+     *     <li>network mounts,</li>
+     *     <li>mounted disk images / DMGs (their backing {@link HWDiskStore} reports the
+     *         model {@code "Disk Image"}),</li>
+     *     <li>the many APFS system helper volumes on macOS (e.g. {@code /System/Volumes/VM},
+     *         {@code Preboot}) — they share a physical disk with the root volume and are
+     *         collapsed into a single entry.</li>
+     * </ul>
      *
-     * @return a list of {@link DriveStore} snapshots, one per relevant file store
+     * The link between a file store and its physical disk is the mount point, following OSHI's
+     * documented correlation of {@link HWPartition#getMountPoint()} with {@link OSFileStore#getMount()}.
+     * Per physical disk a single representative file store is kept, preferring the root mount
+     * ({@code "/"}) and otherwise the largest one. The used space is calculated as
+     * {@code total - usable}, consistent with the aggregated disk statistics.
+     *
+     * @return a list of {@link DriveStore} snapshots, one per physical drive
      */
     @SuppressWarnings("unchecked")
     public List<DriveStore> getDrives() {
         if (systemCacheService.needCache("drives", TimeUnit.SECONDS.toMillis(30))) {
             FileSystem fileSystem = systemInfo.getOperatingSystem().getFileSystem();
 
-            List<DriveStore> drives = new ArrayList<>();
+            // 1. Map every mount point to the physical disk backing it, skipping disk images.
+            Map<String, HWDiskStore> mountToDisk = new HashMap<>();
+            for (HWDiskStore disk : systemInfo.getHardware().getDiskStores()) {
+                if (disk.getSize() <= 0 || isDiskImage(disk)) {
+                    continue;
+                }
+                for (HWPartition partition : disk.getPartitions()) {
+                    String mount = partition.getMountPoint();
+                    if (mount != null && !mount.isBlank()) {
+                        mountToDisk.put(mount, disk);
+                    }
+                }
+            }
 
-            for (OSFileStore fs : fileSystem.getFileStores()) {
+            // 2. Keep one representative file store per physical disk.
+            Map<String, DriveStore> byDisk = new LinkedHashMap<>();
+            for (OSFileStore fs : fileSystem.getFileStores(true)) {
                 long total = fs.getTotalSpace();
-
-                // Skip pseudo/virtual file systems without a real capacity.
                 if (total <= 0) {
+                    continue;
+                }
+
+                // Only file stores backed by real physical media qualify as a drive.
+                HWDiskStore disk = mountToDisk.get(fs.getMount());
+                if (disk == null) {
                     continue;
                 }
 
                 long free = fs.getUsableSpace();
                 long used = total - free;
+                String name = (disk.getModel() != null && !disk.getModel().isBlank())
+                        ? disk.getModel()
+                        : disk.getName();
 
-                String name = (fs.getLabel() != null && !fs.getLabel().isBlank())
-                        ? fs.getLabel()
-                        : fs.getName();
+                DriveStore candidate = new DriveStore(name, fs.getMount(), fs.getType(), total, used, free);
+                DriveStore current = byDisk.get(disk.getName());
+                if (current == null || isBetterRepresentative(candidate, current)) {
+                    byDisk.put(disk.getName(), candidate);
+                }
+            }
 
-                drives.add(new DriveStore(name, fs.getMount(), fs.getType(), total, used, free));
+            // 3. Drop disks whose only mounts are macOS system helper volumes.
+            List<DriveStore> drives = new ArrayList<>();
+            for (DriveStore drive : byDisk.values()) {
+                if (!drive.getMount().startsWith("/System/Volumes/")) {
+                    drives.add(drive);
+                }
             }
 
             systemCacheService.setCached("drives", drives);
@@ -231,6 +278,37 @@ public class SystemStatsService {
         } else {
             return (List<DriveStore>) systemCacheService.getCached("drives");
         }
+    }
+
+    /**
+     * Determines whether a physical disk is actually a mounted disk image (DMG) rather than
+     * real hardware, based on its reported model.
+     *
+     * @param disk the physical disk to inspect
+     * @return {@code true} if the disk represents a disk image
+     */
+    private boolean isDiskImage(HWDiskStore disk) {
+        String model = disk.getModel();
+        return model != null && model.toLowerCase().contains("disk image");
+    }
+
+    /**
+     * Decides whether {@code candidate} is a better representative for a physical disk than the
+     * {@code current} choice. The root file system always wins; otherwise the larger file store
+     * is preferred.
+     *
+     * @param candidate the newly encountered file store snapshot
+     * @param current   the currently stored representative
+     * @return {@code true} if {@code candidate} should replace {@code current}
+     */
+    private boolean isBetterRepresentative(DriveStore candidate, DriveStore current) {
+        if ("/".equals(candidate.getMount())) {
+            return true;
+        }
+        if ("/".equals(current.getMount())) {
+            return false;
+        }
+        return candidate.getTotal() > current.getTotal();
     }
 
     /**

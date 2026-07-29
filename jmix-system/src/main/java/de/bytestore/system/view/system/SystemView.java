@@ -493,7 +493,7 @@ public class SystemView extends StandardView {
                 drivesBox.add(card);
             }
 
-            card.setTitle(drive.getMount());
+            card.setTitle(drive.getName());
             card.setProgressColored(drive.getUsagePercent() / 100d);
             card.setProgressTooltip(FormatUtil.formatBytesDecimal(drive.getUsed())
                     + " / " + FormatUtil.formatBytesDecimal(drive.getTotal()));
