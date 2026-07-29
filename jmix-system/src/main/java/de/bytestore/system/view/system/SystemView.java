@@ -5,8 +5,10 @@ import com.vaadin.flow.component.AttachEvent;
 import com.vaadin.flow.component.DetachEvent;
 import com.vaadin.flow.component.UI;
 import com.vaadin.flow.router.Route;
+import com.vaadin.flow.component.orderedlayout.HorizontalLayout;
 import de.bytestore.system.chart.TrafficPoint;
 import de.bytestore.system.components.system.StatisticsCard;
+import de.bytestore.system.model.DriveStore;
 import de.bytestore.system.service.LogBufferService;
 import de.bytestore.system.service.SystemCacheService;
 import de.bytestore.system.service.SystemStatsService;
@@ -24,6 +26,9 @@ import io.jmix.flowui.view.*;
 import org.springframework.beans.factory.annotation.Autowired;
 import oshi.util.FormatUtil;
 
+import java.util.LinkedHashMap;
+import java.util.List;
+import java.util.Map;
 import java.util.Optional;
 import java.util.concurrent.Executors;
 import java.util.concurrent.ScheduledExecutorService;
@@ -52,6 +57,12 @@ public class SystemView extends StandardView {
 
     @ViewComponent
     private JmixDetails performanceDetails;
+
+    @ViewComponent
+    private JmixDetails drivesDetails;
+
+    @ViewComponent
+    private HorizontalLayout drivesBox;
 
     @Autowired
     private BackgroundWorker backgroundWorker;
@@ -83,6 +94,10 @@ public class SystemView extends StandardView {
     private long diskUsed;
     private long diskTotal;
     private double diskPct;
+
+    // Drive Statistics (one card per mounted file store, keyed by mount point)
+    private volatile List<DriveStore> drives;
+    private final Map<String, StatisticsCard> driveCards = new LinkedHashMap<>();
 
     // Memory Statistics
     private long memUsed;
@@ -228,6 +243,11 @@ public class SystemView extends StandardView {
             // Fetch Disk.
             this.queryDisk();
         }
+
+        // Fetch Drives.
+        if (drivesDetails.isOpened()) {
+            this.queryDrives();
+        }
     }
 
     /**
@@ -254,6 +274,11 @@ public class SystemView extends StandardView {
 
             // Update Disk Card.
             this.updateDisk();
+        }
+
+        // Update Drive Cards.
+        if (drivesDetails.isOpened()) {
+            this.updateDrives();
         }
     }
 
@@ -429,6 +454,59 @@ public class SystemView extends StandardView {
         diskPct = systemStatsService.getDiskUsagePercent();
         diskTotal = systemStatsService.getDiskMax();
         diskUsed = systemStatsService.getDiskUsage();
+    }
+
+    /**
+     * Retrieves a snapshot of all mounted drives and their storage utilization
+     * through {@code getDrives()} and stores it in the {@code drives} field for
+     * later rendering by {@code updateDrives()}.
+     */
+    private void queryDrives() {
+        drives = systemStatsService.getDrives();
+    }
+
+    /**
+     * Synchronizes the drive cards displayed in the drives details section with the
+     * latest {@code drives} snapshot.
+     *
+     * For every drive a {@link StatisticsCard} is created on first appearance and reused
+     * afterwards (keyed by mount point) to avoid flicker and needless DOM churn. Existing
+     * cards get their progress and tooltip refreshed, while cards for drives that are no
+     * longer present (e.g. removed USB media) are detached.
+     */
+    private void updateDrives() {
+        if (drives == null) {
+            return;
+        }
+
+        // Track which mounts are still present so we can prune stale cards afterwards.
+        java.util.Set<String> presentMounts = new java.util.HashSet<>();
+
+        for (DriveStore drive : drives) {
+            presentMounts.add(drive.getMount());
+
+            StatisticsCard card = driveCards.get(drive.getMount());
+            if (card == null) {
+                card = new StatisticsCard();
+                card.setImage("hdd.svg");
+                driveCards.put(drive.getMount(), card);
+                drivesBox.add(card);
+            }
+
+            card.setTitle(drive.getMount());
+            card.setProgressColored(drive.getUsagePercent() / 100d);
+            card.setProgressTooltip(FormatUtil.formatBytesDecimal(drive.getUsed())
+                    + " / " + FormatUtil.formatBytesDecimal(drive.getTotal()));
+        }
+
+        // Remove cards for drives that disappeared since the last update.
+        driveCards.entrySet().removeIf(entry -> {
+            if (!presentMounts.contains(entry.getKey())) {
+                drivesBox.remove(entry.getValue());
+                return true;
+            }
+            return false;
+        });
     }
 
     /**

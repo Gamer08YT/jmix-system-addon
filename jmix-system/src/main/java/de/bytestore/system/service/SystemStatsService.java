@@ -13,7 +13,9 @@ import oshi.hardware.GlobalMemory;
 import oshi.hardware.NetworkIF;
 import oshi.software.os.FileSystem;
 import oshi.software.os.OSFileStore;
+import de.bytestore.system.model.DriveStore;
 
+import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
 import java.util.concurrent.TimeUnit;
@@ -185,6 +187,49 @@ public class SystemStatsService {
             return usedSpace;
         } else {
             return (long) systemCacheService.getCached("diskUsage");
+        }
+    }
+
+    /**
+     * Retrieves a snapshot of all mounted drives (file stores) and their storage utilization.
+     * Only file stores that report a positive total capacity are included, filtering out
+     * the numerous pseudo/virtual file systems reported by the operating system.
+     *
+     * The used space is calculated as {@code total - usable}, consistent with the aggregated
+     * disk statistics, so the values match the ones shown in the disk usage card.
+     *
+     * @return a list of {@link DriveStore} snapshots, one per relevant file store
+     */
+    @SuppressWarnings("unchecked")
+    public List<DriveStore> getDrives() {
+        if (systemCacheService.needCache("drives", TimeUnit.SECONDS.toMillis(30))) {
+            FileSystem fileSystem = systemInfo.getOperatingSystem().getFileSystem();
+
+            List<DriveStore> drives = new ArrayList<>();
+
+            for (OSFileStore fs : fileSystem.getFileStores()) {
+                long total = fs.getTotalSpace();
+
+                // Skip pseudo/virtual file systems without a real capacity.
+                if (total <= 0) {
+                    continue;
+                }
+
+                long free = fs.getUsableSpace();
+                long used = total - free;
+
+                String name = (fs.getLabel() != null && !fs.getLabel().isBlank())
+                        ? fs.getLabel()
+                        : fs.getName();
+
+                drives.add(new DriveStore(name, fs.getMount(), fs.getType(), total, used, free));
+            }
+
+            systemCacheService.setCached("drives", drives);
+
+            return drives;
+        } else {
+            return (List<DriveStore>) systemCacheService.getCached("drives");
         }
     }
 

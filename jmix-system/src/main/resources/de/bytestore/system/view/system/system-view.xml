@@ -16,6 +16,12 @@
         </details>
         <!-- END: UTILIZATION DETAILS -->
 
+        <!-- START: DRIVES DETAILS -->
+        <details id="drivesDetails" opened="true" width="100%" themeNames="filled" summaryText="msg://drives">
+            <hbox id="drivesBox" classNames="drives-box" width="100%"/>
+        </details>
+        <!-- END: DRIVES DETAILS -->
+
         <!-- START: CONSOLE DETAILS -->
         <details id="consoleDetails" opened="true" width="100%" themeNames="filled" summaryText="msg://console">
 

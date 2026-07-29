@@ -14,3 +14,13 @@
     height: 1.25rem;
     width: auto;
 }
+
+/* Drives section: let drive cards wrap onto multiple rows and share the row evenly. */
+.drives-box {
+    flex-wrap: wrap;
+}
+
+.drives-box > .statistics-card {
+    flex: 1 1 12rem;
+    min-width: 12rem;
+}
